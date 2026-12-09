@@ -1,0 +1,25 @@
+{
+  "name": "wheel-through-ages",
+  "version": "1.0.0",
+  "private": true,
+  "description": "《一轮过千秋》：开发者使用「鹈鹕」AI 助手协作制作的鹈鹕骑行历史音乐动画。",
+  "type": "module",
+  "scripts": {
+    "dev": "bun scripts/build.ts && bun scripts/serve.ts",
+    "build": "bun scripts/build.ts",
+    "preview": "bun scripts/serve.ts",
+    "check": "bun scripts/check.ts",
+    "check:heroes": "bun scripts/check-heroes.ts",
+    "check:effects": "bun scripts/check-effects.ts",
+    "audit": "bun scripts/cleanup.ts",
+    "preview:image": "bun scripts/make-preview.ts",
+    "render": "bun scripts/render.ts",
+    "art:build": "bun scripts/build-art.ts && bun scripts/build-continuations.ts",
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1"
+  },
+  "engines": {
+    "bun": ">=1.3.0"
+  }
+}

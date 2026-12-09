@@ -1,0 +1,15 @@
+node_modules/
+dist/
+reports/
+.env
+.env.*
+!.env.example
+*.log
+*.tmp
+*.bak
+*.zip
+*.webm
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

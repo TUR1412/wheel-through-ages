@@ -1,0 +1,2 @@
+import { createCanvas } from '@napi-rs/canvas';import {mkdirSync,writeFileSync} from 'node:fs';import {harness,save} from './render';
+const T=159.5,a=await harness(),canvas=createCanvas(1920,1080),g=canvas.getContext('2d');await a.at(T);a.render(g,T,a.assets);mkdirSync('docs',{recursive:true});const bytes=save(canvas,'docs/preview.jpg',1280,85);console.log({preview:'docs/preview.jpg',filmTime:T,bytes});
