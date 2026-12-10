@@ -1,8 +1,8 @@
 {
   "name": "wheel-through-ages",
   "version": "1.0.0",
-  "private": true,
-  "description": "《一轮过千秋》：开发者使用「鹈鹕」AI 助手协作制作的鹈鹕骑行历史音乐动画。",
+  "description": "《一轮过千秋》：TUR1412 创作，opus55 与 astra 联合开发的鹈鹕历史音乐动画。",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "bun scripts/build.ts && bun scripts/serve.ts",

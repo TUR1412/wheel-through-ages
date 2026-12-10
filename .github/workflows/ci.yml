@@ -21,7 +21,7 @@ jobs:
       GIT_CONFIG_VALUE_0: sha256
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - name: Verify Git object format
         run: test "$(git rev-parse --show-object-format=storage)" = sha256
       - name: Set up Bun
