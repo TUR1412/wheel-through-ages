@@ -13,9 +13,17 @@ permissions:
 jobs:
   build-and-verify:
     runs-on: ubuntu-latest
+    # This repository uses SHA-256 object IDs. Tell `git init` (including the
+    # invocation inside actions/checkout) to use the same format as the server.
+    env:
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: init.defaultObjectFormat
+      GIT_CONFIG_VALUE_0: sha256
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Verify Git object format
+        run: test "$(git rev-parse --show-object-format=storage)" = sha256
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
