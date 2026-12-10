@@ -1,35 +1,151 @@
-# 运行架构
+<div align="center">
 
-## 时间与镜头
+# 架构图卷
 
-影片时间为 `T`，歌曲时间为 `A = T - 3`。影片持续 243 秒，其中原曲 240 秒。歌词、动作、镜头和效果从绝对时间计算，拖动进度与倒序渲染不需要重放此前全部帧。
+### 从一笔山河，到一场可逐帧重演的行旅
 
-`world.ts` 维护各章节的时间区间、画框边界、世界坐标、道路接触、速度和相机。画框的 `x / right / W` 与原画的 `artX / artY` 分开，较长章节使用延展山水，较短章节按时间长度裁切。
+**《一轮过千秋》　/　技术结构与时间设计**
 
-## 资源
+作者 **TUR1412**　·　联合开发 **opus55 × astra**
 
-`assets/generated/art.json` 包含场景远中近层、遮挡层、角色骨架、车轮、场景演员及缩略图。`continuations.json` 保存长章节的延展山水。保留预生成文件以便首次克隆直接运行，同时提供绘画源码与重建命令。
+</div>
 
-发布构建会将素材索引拆成很小的 `art.json`、`thumbs.json`、逐场景 JSON 与逐角色 JSON。浏览器先取得小型索引和缩略图，只按需下载当前可见章节的绘画与骨架；不会先卡在一个 9 MB 的完整 JSON 请求上。预生成的编辑／测试素材仍保留为 `assets/generated/` 下的两个源文件。
+---
 
-`asset-normalize.ts` 统一画幅边缘及宋代单灯交接的归属。`player.ts` 按可见章节预加载资源；缩略图用于开场轮盘和尾奏图谱。
+## 01 · 双时钟与一条路
 
-角色通过独立的骨架分片绘制。原先未使用的整张身体／前景角色贴图已移除；车轮和实际使用的骨架分片仍保留。
+片长由两套有关联的时间坐标构成：
 
-## 渲染顺序
+```text
+影片时间 T： 0 ───── 3s 引卷 ─────────────────────────────── 243s
+歌曲时间 A：       0 ───────────────────────────────────── 240s
+                 A = T − 3              T = A + 3
+```
 
-1. 背景、画框、远中景、道路衔接。
-2. 远层人物与场景互动、高潮编排、材质效果、后层歌词。
-3. 接触阴影、按画幅裁切的鹈鹕及载具、近景遮挡。
-4. 前层互动、材质效果、前层歌词与时代名称。
-5. 开场／尾奏镜头、暗角与首尾淡变。
+`PRE = 3`、`DURATION = 243` 定义在 `src/data.ts`。歌曲时间 `A` 驱动章节与歌词，影片时间 `T` 驱动播放器与渲染入口。歌词、镜头、鹈鹕姿态、交互和特效都由绝对时刻计算；拖动进度或倒序采样可直接得到目标帧，不需要从影片开头重放模拟。
 
-`creatures.ts` 与 `driver-controls.ts` 共用控制点，维持脚与踏板、翼尖与操纵机构的关系。`bookend-cinema.ts` 连接实际场景中的角色；`coda-score.ts` 按原曲尾奏的测量强拍组织汇卷、时代图谱、聚轮与片名落定。
+### 路线节奏
 
-## 校验与调试
+- 路线常规速度约为 **220 世界坐标单位／秒**；若干短章节按乐曲需要加速，受控上限约 **380**。
+- 镜头在骑行期间连续跟随，主角地面参照约位于画面 `x ≈ 775`；不以画页中心逐章跳切。
+- 每一段都有源画坐标、展示边界与接触面。长画幅由延展山水续接；短画幅跟随章节时长取景。
+- `artX / artY` 描述原画落点；`x / right / W` 描述世界中的展示画框。两套坐标不能互换。
 
-`bun run check` 核对原始歌词、章节映射、相机跟随、速度范围、关键帧、倒序渲染以及宋代交接灯。`bun run check:effects` 核对 Canvas 状态恢复及效果帧的时间确定性，并输出连续帧图。
+## 02 · 源码如何成为一帧
 
-浏览器提供 `window.SCROLL`：`seek(T)`、`play()`、`pause()`、`status()`、`metrics()`、`resetMetrics()`。`seek(T)` 是异步操作；`renderFrame(T)` 接收影片时间。驾驶检查页提供 `window.DRIVE_DEBUG`。
+```mermaid
+flowchart LR
+  A[场景绘画源码<br/>scenes-early / scenes-late] --> C[素材生成<br/>art:build]
+  B[角色与载具源码<br/>heroes-early / heroes-late] --> C
+  C --> D[预生成画卷<br/>assets/generated]
+  E[歌曲与歌词<br/>song.mp3 / song.lrc] --> F[绝对时间 A、T]
+  D --> G[小型索引 + 逐章 JSON 分片]
+  G --> H[浏览器按需加载当前场景与骨架]
+  H --> I[Canvas 2D 分层 renderer]
+  F --> J[歌词 / 动作 / 镜头 / 特效]
+  J --> I
+  I --> K[静态站点 dist/]
+  K --> L[GitHub Pages]
+```
 
-这些检查验证功能和确定性，画面节奏、遮挡与美感仍需要实际观看。
+### 素材分层
+
+| 层 | 文件／职责 |
+| --- | --- |
+| **原画定义** | `scenes-early.ts`、`scenes-late.ts`、`heroes-early.ts`、`heroes-late.ts` 描绘场景、时代角色及载具。 |
+| **行为定义** | `creature-profiles.ts`、`driver-controls.ts`、`world.ts`、`choreography.ts` 定义骨架、接触、行程与相机。 |
+| **预生成资源** | `assets/generated/art.json` 保存场景画层、演员、角色骨架与缩略图；`continuations.json` 保存长画幅延展。 |
+| **发布索引** | `bun run build` 将素材拆为小型 `art.json`、`thumbs.json`、16 份场景 JSON 与 16 份角色 JSON。 |
+| **运行时** | `bootstrap.ts` 载入小索引及延展；`player.ts` 按可见章节取得画层与角色骨架，不先下载整本约 9 MB 的资源 JSON。 |
+
+浏览器以懒加载展开章节，所以 GitHub Pages 不必先等待一个巨型 JSON 完整传输。图片仍保留 WebP data URL，分章 JSON 不需要额外图像服务器或密钥。
+
+## 03 · Canvas 的舞台层次
+
+每个影片时间 `T` 进入 `renderer.ts` 的同一条确定性绘制路径：
+
+| 顺序 | 画层 | 主要模块 |
+| :---: | --- | --- |
+| 01 | 底色、画框、远／中景与道路连接 | `renderer.ts`、`landscape.ts` |
+| 02 | 远层人物、场景互动、章节编排、材质与后层歌词 | `living-scenes.ts`、`visible-interactions.ts`、`chorus-production.ts`、`cinematic-fx.ts` |
+| 03 | 接触阴影、鹈鹕与载具、近景遮挡 | `creatures.ts`、场景裁切 |
+| 04 | 前层互动、高潮构图、前层歌词与章节题签 | `scene-ensemble.ts`、`kinetic-lyrics.ts`、`chorus-materials.ts` |
+| 05 | 开卷／尾奏、暗角与首尾淡变 | `bookend-cinema.ts`、`coda-score.ts` |
+
+绘画状态以 Canvas `save / restore` 隔离；后景与前景分阶段绘制，使主体可以被场景遮挡，也能越出画框进入下一章。
+
+## 04 · 骨架、车轮与地面
+
+```text
+原始鸟形与车体 SVG
+        │  creature-assets.ts：分配图层并裁出活动部件
+        ▼
+身体 / 颈首 / 下颌 / 眼睛 / 羽翼 / 尾羽 / 车体 / 轮组
+        │  creatures.ts：依 pose 和绝对时间逐层绘制
+        ▼
+脚部 IK ─── 驱动机构控制点 ─── 接触阴影与场景地面
+```
+
+各朝代使用各自的 `creature-profiles.ts` 轮廓和机械关系。脚的位置与脚踏／控制垫共享终点；翼尖与握把、索缆或桨位衔接；轮缘依路面坡度校正。不同载具各有踏动、棘轮、缰绳、桨、帆、阀门或平衡机构，而不是共用一套外观动画。
+
+## 05 · 歌词、强拍与收束
+
+`kinetic-lyrics.ts` 根据 `lyrics[]` 中的歌曲时间、原句和角色映射确定字形布局。歌词仍保持原始文本与时间点；前层绘制优先级高于背景材质，主体周围留出阅读空间。
+
+高潮沿两个时间域展开：唐宋各自的鎏金／水墨材质结构，当代章节使用晶体轨道。构图的密度随节奏增加，之后回到普通章节的尺度。
+
+片尾不是静止字幕页：`coda-score.ts` 按尾奏节奏组织时代画幅，`bookend-cinema.ts` 将它们聚拢至轮盘与题名。结尾持续覆盖原曲的渐弱段。
+
+## 06 · 浏览器交互与章节加载
+
+`player.ts` 以原曲时钟为主要播放参考，管理播放、暂停、buffer、seek、静音和全屏。目标章节及相邻章节按可见范围准备；页面打开时先准备开篇角色与当前场景，跳转后的目标章节再按需加载。
+
+浏览器调试对象 `window.SCROLL` 提供：
+
+| 方法 | 作用 |
+| --- | --- |
+| `seek(T)` | 异步跳到影片时刻 `T`，并加载目标所需资源。 |
+| `play()` / `pause()` | 播放或暂停影片与歌曲同步时钟。 |
+| `status()` | 查看播放状态、影片时间、音频时间与已加载章节。 |
+| `metrics()` / `resetMetrics()` | 读取或重置运行时渲染与缓冲统计。 |
+| `renderFrame(T)` | 按影片时间直接绘制一帧。 |
+
+`?inspect=drive&hero=dawn` 可在页面查询参数中打开驾驶检查界面；控制对象为 `window.DRIVE_DEBUG`。
+
+## 07 · 构建地图
+
+```bash
+bun install --frozen-lockfile
+bun run dev
+```
+
+| 命令 | 构建路径 |
+| --- | --- |
+| `bun run build` | 打包浏览器脚本、索引和逐章素材至被忽略的 `dist/`。 |
+| `bun run preview` | 通过带音频 Range 支持的本地 HTTP 服务预览 `dist/`。 |
+| `bun run art:build` | 由场景与角色程序重建预生成素材；中间 SVG／WebP 位于 `reports/art/`。 |
+| `bun run preview:image` / `bun run preview:atlas` | 以真实渲染帧生成封面与十六章视觉图录。 |
+| `bun run render --times=8,86.6,159.5,233` | 在 `reports/frames/` 写出指定影片时刻的静帧。 |
+
+`dist/` 以相对路径引用音乐、字体、缩略图与分章 JSON，适用于 GitHub Pages 子路径。Pages 工作流在推送至 `main` 后自动构建和发布；站点入口为 [tur1412.github.io/wheel-through-ages](https://tur1412.github.io/wheel-through-ages/)。
+
+## 08 · 质量门与已核验范围
+
+| 命令 | 检验范围 |
+| --- | --- |
+| `bun run check` | 42 句歌词的原词与时间、章节映射、16 章覆盖、49 个关键帧、镜头连续、倒序 seek、宋代交接灯与脚部接触。 |
+| `bun run check:heroes` | 16 套角色骨架与载具，及多相位脚部接触。 |
+| `bun run check:effects` | 开卷、高潮、尾声、Canvas 状态恢复与倒序图像确定性。 |
+| `bun run audit` | 仓库文件清单及已配置的敏感模式扫描。 |
+
+上述脚本验证的是确定性与结构，不替代对连续播放、歌词可读性及艺术节奏的实际审看。
+
+## 09 · 署名与授权
+
+- **作者：** [TUR1412](https://github.com/TUR1412)
+- **联合开发：** **opus55 × astra**
+- **原创代码与原创程序化美术：** 根目录 [MIT License](../LICENSE)
+- **字体：** Noto Serif SC 子集，使用时遵循 `assets/fonts/OFL.txt` 中的 SIL OFL 1.1。
+- **歌曲与歌词：** 不包含在 MIT 授权中；单独确认来源及授权后再使用或再发布。
+
+<div align="center"><sub>绘画由源码逐帧展开 · 时间驱动每一段行旅 · 山河仍在路上</sub></div>

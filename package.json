@@ -13,6 +13,7 @@
     "check:effects": "bun scripts/check-effects.ts",
     "audit": "bun scripts/cleanup.ts",
     "preview:image": "bun scripts/make-preview.ts",
+    "preview:atlas": "bun scripts/make-atlas.ts",
     "render": "bun scripts/render.ts",
     "art:build": "bun scripts/build-art.ts && bun scripts/build-continuations.ts",
   },

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="760" viewBox="0 0 1440 760" role="img" aria-labelledby="title desc">
+<title id="title">一轮过千秋：从绘画源码到同步音乐长卷的创作脉络</title><desc id="desc">TUR1412 创作，opus55 与 astra 联合开发。场景和鹈鹕骨架由 TypeScript 绘制，拆分为静态素材后按章节加载，在 Canvas 中与原曲、歌词和相机时间同步。</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#091b27"/><stop offset=".55" stop-color="#173a40"/><stop offset="1" stop-color="#0b2631"/></linearGradient>
+ <linearGradient id="gold"><stop stop-color="#8d8059"/><stop offset=".45" stop-color="#f0dfb0"/><stop offset="1" stop-color="#96845a"/></linearGradient>
+ <linearGradient id="teal"><stop stop-color="#4e807a"/><stop offset="1" stop-color="#8bb5a2"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#cfbd7a" stop-opacity=".14"/><stop offset="1" stop-color="#cfbd7a" stop-opacity="0"/></radialGradient>
+ <filter id="shadow" x="-.2" y="-.2" width="1.4" height="1.5"><feDropShadow dx="0" dy="9" stdDeviation="12" flood-color="#020d13" flood-opacity=".46"/></filter>
+ <marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10" fill="none" stroke="#cfbc83" stroke-width="1.3"/></marker>
+</defs>
+<rect width="1440" height="760" rx="24" fill="url(#bg)"/>
+<circle cx="720" cy="310" r="540" fill="url(#halo)"/><g fill="none" stroke="#d3c18d" opacity=".09"><circle cx="720" cy="308" r="285"/><circle cx="720" cy="308" r="310"/><circle cx="720" cy="308" r="335"/></g>
+<g text-anchor="middle" font-family="'Noto Serif SC','Songti SC','Microsoft YaHei',serif">
+ <text x="720" y="58" fill="#c8be9c" font-size="14" letter-spacing="5">WHEEL THROUGH AGES  /  PROJECT ATLAS</text>
+ <text x="720" y="111" fill="#f0e5c6" font-size="34" font-weight="600">从一笔山河，到一场行旅</text>
+ <text x="720" y="145" fill="#acbdae" font-size="16">TUR1412 创作　·　opus55 × astra 联合开发</text>
+</g>
+<g stroke="#cfbc83" stroke-width="1.8" opacity=".9"><path d="M423 312H499"/><path d="M737 312H813"/><path d="M1054 312H1126"/></g><g fill="#cfbc83" opacity=".95"><path d="M499 306L511 312L499 318Z"/><path d="M813 306L825 312L813 318Z"/><path d="M1126 306L1138 312L1126 318Z"/></g>
+<!-- Source -->
+<g filter="url(#shadow)"><rect x="62" y="193" width="360" height="257" rx="18" fill="#102c36" stroke="#d4c38f" stroke-opacity=".52"/></g>
+<g font-family="'Noto Serif SC','Songti SC','Microsoft YaHei',serif">
+ <text x="91" y="236" fill="#d7c592" font-size="13" letter-spacing="3">01　造型与动作</text><text x="91" y="275" fill="#f0e5c6" font-size="25">原创绘画源码</text>
+ <text x="91" y="322" fill="#c2cdbd" font-size="15">场景画层　·　鹈鹕骨架　·　载具机构</text><text x="91" y="350" fill="#c2cdbd" font-size="15">时代演员　·　歌词编排　·　材质特效</text>
+ <path d="M91 376H392" stroke="#c6b67f" stroke-opacity=".3"/><text x="91" y="411" fill="#99b5a8" font-size="13" font-family="ui-monospace,monospace">src/scenes-*  ·  src/heroes-*  ·  src/fx-*</text>
+</g>
+<!-- Build -->
+<g filter="url(#shadow)"><rect x="514" y="193" width="224" height="257" rx="18" fill="#16373d" stroke="#81a89a" stroke-opacity=".68"/></g>
+<g text-anchor="middle" font-family="'Noto Serif SC','Songti SC','Microsoft YaHei',serif"><text x="626" y="236" fill="#d7c592" font-size="13" letter-spacing="3">02　生成与校验</text><text x="626" y="275" fill="#f0e5c6" font-size="25">Bun 构建</text><text x="626" y="320" fill="#c2cdbd" font-size="14">场景分章 · 角色分片</text><text x="626" y="347" fill="#c2cdbd" font-size="14">小型索引 · 按需请求</text><path d="M553 376H699" stroke="#c6b67f" stroke-opacity=".3"/><text x="626" y="411" fill="#99b5a8" font-size="12" font-family="ui-monospace,monospace">art:build → build</text></g>
+<!-- Runtime -->
+<g filter="url(#shadow)"><rect x="829" y="193" width="225" height="257" rx="18" fill="#173b41" stroke="#81a89a" stroke-opacity=".68"/></g>
+<g text-anchor="middle" font-family="'Noto Serif SC','Songti SC','Microsoft YaHei',serif"><text x="941" y="236" fill="#d7c592" font-size="13" letter-spacing="3">03　分层演出</text><text x="941" y="275" fill="#f0e5c6" font-size="25">Canvas 2D</text><text x="941" y="320" fill="#c2cdbd" font-size="14">绘画层 · 角色 · 镜头</text><text x="941" y="347" fill="#c2cdbd" font-size="14">互动 · 歌词 · 材质</text><path d="M867 376H1016" stroke="#c6b67f" stroke-opacity=".3"/><text x="941" y="411" fill="#99b5a8" font-size="12" font-family="ui-monospace,monospace">T → render(T)</text></g>
+<!-- Pages -->
+<g filter="url(#shadow)"><rect x="1142" y="193" width="236" height="257" rx="18" fill="#102c36" stroke="#d4c38f" stroke-opacity=".52"/></g>
+<g text-anchor="middle" font-family="'Noto Serif SC','Songti SC','Microsoft YaHei',serif"><text x="1260" y="236" fill="#d7c592" font-size="13" letter-spacing="3">04　在线长卷</text><text x="1260" y="275" fill="#f0e5c6" font-size="25">GitHub Pages</text><text x="1260" y="320" fill="#c2cdbd" font-size="14">静态资源 · 仓库子路径</text><text x="1260" y="347" fill="#c2cdbd" font-size="14">源码自动构建与发布</text><path d="M1179 376H1341" stroke="#c6b67f" stroke-opacity=".3"/><text x="1260" y="411" fill="#99b5a8" font-size="12" font-family="ui-monospace,monospace">dist/ → Pages</text></g>
+<!-- Musical time rail -->
+<g filter="url(#shadow)"><rect x="62" y="492" width="1316" height="183" rx="18" fill="#0b2731" stroke="#d4c38f" stroke-opacity=".32"/></g>
+<g font-family="'Noto Serif SC','Songti SC','Microsoft YaHei',serif"><text x="96" y="535" fill="#d7c592" font-size="13" letter-spacing="3">THE MUSICAL CLOCK</text><text x="96" y="573" fill="#f0e5c6" font-size="22">三秒启卷 · 二百四十秒原曲 · 四十二句歌词</text><text x="96" y="608" fill="#b8c7b9" font-size="14">绝对时间驱动镜头、骑行动作、歌词与效果；拖动进度即可重建目标帧，无需回放整段动画。</text>
+ <path d="M98 640H1340" stroke="url(#gold)" stroke-width="2" opacity=".8"/>
+ <circle cx="113" cy="640" r="5" fill="#ecddb0"/><circle cx="279" cy="640" r="3.5" fill="#a7bdaa"/><circle cx="548" cy="640" r="3.5" fill="#a7bdaa"/><circle cx="813" cy="640" r="3.5" fill="#a7bdaa"/><circle cx="1080" cy="640" r="3.5" fill="#a7bdaa"/><circle cx="1327" cy="640" r="5" fill="#ecddb0"/>
+ <g fill="#9eb3a6" font-size="11" text-anchor="middle"><text x="113" y="660">T 00:00　轮启</text><text x="548" y="660">秦汉 · 行旅</text><text x="813" y="660">唐宋 · 花与烟雨</text><text x="1080" y="660">近现代 · 灯火</text><text x="1327" y="660">T 04:03　落题</text></g>
+</g>
+<path d="M92 708H1348" stroke="#c6b67f" stroke-opacity=".24"/><text x="720" y="738" text-anchor="middle" fill="#9eae9f" font-size="12" font-family="sans-serif" letter-spacing="2">THE PELICAN IS THE HERO · ORIGINAL CODE &amp; ART · MIT LICENSE</text>
+</svg>

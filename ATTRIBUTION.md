@@ -1,22 +1,47 @@
-# 作者、开发与素材
+<div align="center">
 
-> **作品：**《一轮过千秋》　·　**作者：** TUR1412　·　**联合开发：** opus55 与 astra
+# 署名与素材契约
 
-## 作者与开发
+### AUTHORS · COLLABORATION · RIGHTS
 
-本作品由 GitHub 用户 [TUR1412](https://github.com/TUR1412) 创作。程序、动画和场景由作者与 **opus55**、**astra** 联合开发。项目中的鹈鹕是动画角色，不是 AI 工具的名称。
+**《一轮过千秋》**　/　**TUR1412 × opus55 × astra**
 
-## 开源许可范围
+</div>
 
-根目录 [LICENSE](LICENSE) 中的 MIT License 适用于本仓库原创 TypeScript 程序，以及由这些程序生成的原创角色、场景与动画效果。
+---
 
-**歌曲、歌词及录音不包含在 MIT 授权中。** 它们由作者提供并随项目保留原文件；二次复制、传播或再发布前，请确认相应的著作权与授权范围。
+## 原创者
 
-## 第三方素材
-
-| 文件 | 来源与许可 |
+| 项目 | 署名 |
 | --- | --- |
-| `assets/fonts/film-serif.woff2` | Noto Serif SC 字体子集；使用时遵循 SIL Open Font License 1.1。完整许可见 `assets/fonts/OFL.txt`。 |
-| `assets/song.mp3`、`assets/song.lrc` | 作者提供的原始歌曲与歌词；不适用本仓库的 MIT License。 |
+| **作者** | **[TUR1412](https://github.com/TUR1412)** |
+| **联合开发** | **opus55 与 astra** |
+| **作品主角** | 鹈鹕及其穿行于时代的载具 |
 
-开发期间参考了 [andyhuo520/vibe-knowledge](https://github.com/andyhuo520/vibe-knowledge) 和 [worlds3/vibe-knowledge](https://github.com/worlds3/vibe-knowledge) 的代码成片思路。本项目的绘画与播放实现独立完成。
+绘画、动画、交互与程序化美术由作者与联合开发者协作完成；作品内容及实现路径见 [README](README.md) 与 [架构图卷](docs/ARCHITECTURE.md)。
+
+## 开源边界
+
+| 内容 | 使用许可 |
+| --- | --- |
+| 本仓库原创 TypeScript 源码 | MIT，见根目录 [LICENSE](LICENSE) |
+| 由程序生成的原创角色、场景与动画美术 | MIT，见根目录 [LICENSE](LICENSE) |
+| Noto Serif SC 字体子集 | SIL Open Font License 1.1，见 [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt) |
+| 歌曲、录音与歌词 | **不在本仓库 MIT 授权范围内**；其权利及授权以相应权利人为准 |
+
+MIT 授权只覆盖本项目原创代码与原创程序化美术，不把随仓库提供的音乐、歌词或第三方字体重新授权。复制音乐或公开再发布包含音乐的版本前，应单独确认相应权限。
+
+## 随仓库提供的文件
+
+- `assets/song.mp3`：成片使用的四分钟歌曲原文件。
+- `assets/song.lrc`：与歌曲同步的歌词与时间点。
+- `assets/fonts/film-serif.woff2`：电影用 Noto Serif SC 子集。
+- `assets/generated/`：由本项目绘画源码生成、供浏览器运行的场景、角色素材。
+
+字体完整许可保留于 `assets/fonts/OFL.txt`。音乐与歌词的作者、录音与独立传播授权没有在本文件中擅自推断或代填。
+
+## 参考
+
+开发期间阅读过 [andyhuo520/vibe-knowledge](https://github.com/andyhuo520/vibe-knowledge) 与 [worlds3/vibe-knowledge](https://github.com/worlds3/vibe-knowledge) 的代码成片思路。本项目绘画源码与播放器为独立实现；参考说明不表示两仓库的作者或维护者参与了本作。
+
+<div align="center"><sub>作者 TUR1412　·　联合开发 opus55 × astra</sub></div>
