@@ -1,16 +1,18 @@
 <div align="center">
 
+<img src="ornaments/atelier.svg" alt="帧间有山河：绘画、骨架、镜头与音乐的羽纹轮盘页眉。" width="100%" />
+
 # 架构图卷
 
-### 从一笔山河，到一场可逐帧重演的行旅
+<sub>画面之下，时间与结构彼此咬合。</sub>
 
 **《一轮过千秋》　/　技术结构与时间设计**
 
 作者 **TUR1412**　·　联合开发 **opus55 × astra**
 
-</div>
+[返回作品](../README.md)　·　[构建与校验](#07-构建地图)　·　[素材与署名](../ATTRIBUTION.md)
 
----
+</div>
 
 ## 01 · 双时钟与一条路
 
@@ -33,20 +35,32 @@
 
 ## 02 · 源码如何成为一帧
 
+<img src="创作脉络.svg" alt="绘画源码经过 Bun 构建形成静态站点，发布到 GitHub Pages 后由浏览器加载，并按音乐时间逐帧绘制 Canvas 画面。" width="100%" />
+
+<details>
+<summary><b>展开数据流：构建阶段与浏览器运行阶段</b></summary>
+
 ```mermaid
-flowchart LR
-  A[场景绘画源码<br/>scenes-early / scenes-late] --> C[素材生成<br/>art:build]
-  B[角色与载具源码<br/>heroes-early / heroes-late] --> C
-  C --> D[预生成画卷<br/>assets/generated]
-  E[歌曲与歌词<br/>song.mp3 / song.lrc] --> F[绝对时间 A、T]
-  D --> G[小型索引 + 逐章 JSON 分片]
-  G --> H[浏览器按需加载当前场景与骨架]
-  H --> I[Canvas 2D 分层 renderer]
-  F --> J[歌词 / 动作 / 镜头 / 特效]
-  J --> I
-  I --> K[静态站点 dist/]
-  K --> L[GitHub Pages]
+flowchart TD
+  subgraph build[构建阶段]
+    A[场景与角色绘画源码] --> C[art:build]
+    C --> D[预生成画卷 assets/generated]
+    B[播放器与动画源码] --> E[bun run build]
+    D --> E
+    E --> G[dist：脚本、索引、分章素材、歌曲与字体]
+  end
+  G --> P[GitHub Pages 静态发布]
+  subgraph runtime[浏览器运行阶段]
+    P --> H[按需加载章节素材]
+    P --> M[歌曲与歌词]
+    M --> T[绝对时间 A、T]
+    T --> J[镜头、动作、歌词与特效]
+    H --> R[Canvas 2D 分层绘制]
+    J --> R
+  end
 ```
+
+</details>
 
 ### 素材分层
 
@@ -73,6 +87,8 @@ flowchart LR
 | 05 | 开卷／尾奏、暗角与首尾淡变 | `bookend-cinema.ts`、`coda-score.ts` |
 
 绘画状态以 Canvas `save / restore` 隔离；后景与前景分阶段绘制，使主体可以被场景遮挡，也能越出画框进入下一章。
+
+<img src="ornaments/divider.svg" alt="" width="100%" />
 
 ## 04 · 骨架、车轮与地面
 
@@ -112,7 +128,7 @@ flowchart LR
 
 `?inspect=drive&hero=dawn` 可在页面查询参数中打开驾驶检查界面；控制对象为 `window.DRIVE_DEBUG`。
 
-## 07 · 构建地图
+## 07 构建地图
 
 ```bash
 bun install --frozen-lockfile
@@ -125,6 +141,8 @@ bun run dev
 | `bun run preview` | 通过带音频 Range 支持的本地 HTTP 服务预览 `dist/`。 |
 | `bun run art:build` | 由场景与角色程序重建预生成素材；中间 SVG／WebP 位于 `reports/art/`。 |
 | `bun run preview:image` / `bun run preview:atlas` | 以真实渲染帧生成封面与十六章视觉图录。 |
+| `bun run preview:four-scenes` | 生成桌面双列、窄屏单列的四幅选页，保持原画比例。 |
+| `bun run preview:ornaments` | 生成文档的羽纹页眉与分隔纹样。 |
 | `bun run render --times=8,86.6,159.5,233` | 在 `reports/frames/` 写出指定影片时刻的静帧。 |
 
 `dist/` 以相对路径引用音乐、字体、缩略图与分章 JSON，适用于 GitHub Pages 子路径。Pages 工作流在推送至 `main` 后自动构建和发布；站点入口为 [tur1412.github.io/wheel-through-ages](https://tur1412.github.io/wheel-through-ages/)。
@@ -136,6 +154,7 @@ bun run dev
 | `bun run check` | 42 句歌词的原词与时间、章节映射、16 章覆盖、49 个关键帧、镜头连续、倒序 seek、宋代交接灯与脚部接触。 |
 | `bun run check:heroes` | 16 套角色骨架与载具，及多相位脚部接触。 |
 | `bun run check:effects` | 开卷、高潮、尾声、Canvas 状态恢复与倒序图像确定性。 |
+| `bun run check:docs` | 文档链接、锚点、图片引用、署名与章节图录取帧范围。 |
 | `bun run audit` | 仓库文件清单及已配置的敏感模式扫描。 |
 
 上述脚本验证的是确定性与结构，不替代对连续播放、歌词可读性及艺术节奏的实际审看。
@@ -148,4 +167,12 @@ bun run dev
 - **字体：** Noto Serif SC 子集，使用时遵循 `assets/fonts/OFL.txt` 中的 SIL OFL 1.1。
 - **歌曲与歌词：** 不包含在 MIT 授权中；单独确认来源及授权后再使用或再发布。
 
-<div align="center"><sub>绘画由源码逐帧展开 · 时间驱动每一段行旅 · 山河仍在路上</sub></div>
+<img src="ornaments/divider.svg" alt="" width="100%" />
+
+<div align="center">
+
+[返回作品](../README.md)　·　[版本整理](CLEANUP.md)　·　[素材契约](../ATTRIBUTION.md)
+
+<sub>绘画由源码逐帧展开 · 时间驱动每一段行旅</sub>
+
+</div>

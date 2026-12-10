@@ -1,10 +1,10 @@
 <div align="center">
 
+<img src="docs/ornaments/credits.svg" alt="落款与传承：TUR1412 / opus55 × astra" width="100%" />
+
 # 署名与素材契约
 
-### AUTHORS · COLLABORATION · RIGHTS
-
-**《一轮过千秋》**　/　**TUR1412 × opus55 × astra**
+**AUTHOR　TUR1412**　/　**JOINT DEVELOPMENT　opus55 × astra**
 
 </div>
 
@@ -18,7 +18,9 @@
 | **联合开发** | **opus55 与 astra** |
 | **作品主角** | 鹈鹕及其穿行于时代的载具 |
 
-绘画、动画、交互与程序化美术由作者与联合开发者协作完成；作品内容及实现路径见 [README](README.md) 与 [架构图卷](docs/ARCHITECTURE.md)。
+绘画、动画、交互与程序化美术由作者与联合开发者协作完成；作品内容及实现路径见 [作品图录](README.md) 与 [架构图卷](docs/ARCHITECTURE.md)。
+
+<img src="docs/ornaments/divider.svg" alt="" width="100%" />
 
 ## 开源边界
 
@@ -29,7 +31,7 @@
 | Noto Serif SC 字体子集 | SIL Open Font License 1.1，见 [`assets/fonts/OFL.txt`](assets/fonts/OFL.txt) |
 | 歌曲、录音与歌词 | **不在本仓库 MIT 授权范围内**；其权利及授权以相应权利人为准 |
 
-MIT 授权只覆盖本项目原创代码与原创程序化美术，不把随仓库提供的音乐、歌词或第三方字体重新授权。复制音乐或公开再发布包含音乐的版本前，应单独确认相应权限。
+> MIT 授权只覆盖本项目原创代码与原创程序化美术，不把随仓库提供的音乐、歌词或第三方字体重新授权。复制音乐或公开再发布包含音乐的版本前，应单独确认相应权限。
 
 ## 随仓库提供的文件
 
@@ -43,5 +45,7 @@ MIT 授权只覆盖本项目原创代码与原创程序化美术，不把随仓�
 ## 参考
 
 开发期间阅读过 [andyhuo520/vibe-knowledge](https://github.com/andyhuo520/vibe-knowledge) 与 [worlds3/vibe-knowledge](https://github.com/worlds3/vibe-knowledge) 的代码成片思路。本项目绘画源码与播放器为独立实现；参考说明不表示两仓库的作者或维护者参与了本作。
+
+<img src="docs/ornaments/divider.svg" alt="" width="100%" />
 
 <div align="center"><sub>作者 TUR1412　·　联合开发 opus55 × astra</sub></div>

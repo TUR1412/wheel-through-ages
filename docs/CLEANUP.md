@@ -1,14 +1,14 @@
 <div align="center">
 
+<img src="ornaments/edition.svg" alt="留其本，去其繁：源文件、构建、校验与版本的书页纹样页眉。" width="100%" />
+
 # 版本整理札记
 
-### REPOSITORY EDITION · 2026
+<sub>原画与骨架仍在 · 构建可重现</sub>
 
-**原画与骨架仍在　·　多余贴图已去　·　构建可重现**
+[返回作品](../README.md)　·　[架构图卷](ARCHITECTURE.md)　·　[素材与署名](../ATTRIBUTION.md)
 
 </div>
-
----
 
 ## 整理范围
 
@@ -29,6 +29,8 @@
 - 静态站构建把全集资源拆为小型 manifest、缩略图索引、16 份场景 JSON、16 份角色 JSON。运行时按可见章节取材，不把 9 MB 的完整源素材 JSON 作为首屏请求。
 - `.gitignore` 排除站点构建、依赖、检查报告、临时截图、日志、压缩包、录像及本地环境文件。
 
+<img src="ornaments/divider.svg" alt="" width="100%" />
+
 ## 可重建性
 
 场景与角色绘画源码随仓库保留。执行 `bun run art:build` 可从这些源码重建预生成素材；`bun run build` 随后输出可部署到 `dist/` 的完整静态站。
@@ -43,6 +45,7 @@
 | `bun run check` | 42 句原词与时间映射、16 章、49 个关键影片时间、镜头跟随、8 次倒序 seek、宋代交接灯与脚部接触 |
 | `bun run check:heroes` | 16 套骨架与载具、多个动作相位的接触误差 |
 | `bun run check:effects` | Canvas 状态恢复与 11 组倒序像素哈希 |
+| `bun run check:docs` | 文档引用、锚点、图片以及图录取帧与章节范围 |
 | `bun run audit` | 仓库文件清单、常见凭据模式及本机标识模式 |
 
 代码检查用于验证构建、确定性与几何接触，不代替整片原速观赏和艺术审稿。
@@ -55,4 +58,6 @@
 
 作者 **TUR1412**；联合开发 **opus55 × astra**。细项见 [`ATTRIBUTION.md`](../ATTRIBUTION.md)。
 
-<sub>清理原则：保留可以重建的创作源头，去除不参与成片的冗余与本地临时物。</sub>
+<img src="ornaments/divider.svg" alt="" width="100%" />
+
+<div align="center"><sub>保留可以重建的创作源头</sub></div>
