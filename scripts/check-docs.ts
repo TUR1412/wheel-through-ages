@@ -1,0 +1,66 @@
+import { readFileSync, existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { chapters, lyrics, PRE, DURATION } from '../src/data';
+import { SCENES } from '../src/world';
+
+const root = process.cwd();
+const fail: string[] = [];
+const read = (p: string) => readFileSync(resolve(root,p), 'utf8');
+const has = (p: string) => existsSync(resolve(root,p));
+const readme = read('README.md');
+const docs = {
+  'README.md': readme,
+  'ATTRIBUTION.md': read('ATTRIBUTION.md'),
+  'docs/ARCHITECTURE.md': read('docs/ARCHITECTURE.md'),
+  'docs/CLEANUP.md': read('docs/CLEANUP.md'),
+};
+const json = JSON.parse(read('package.json')) as {scripts: Record<string,string>;license:string};
+if (json.license !== 'MIT') fail.push('package.json license is not MIT');
+if (PRE !== 3 || DURATION !== 243) fail.push(`timebase changed: PRE=${PRE}, DURATION=${DURATION}`);
+if (chapters.length !== 16 || SCENES.length !== 16) fail.push(`expected 16 chapters: lyrics-data=${chapters.length}, render-scenes=${SCENES.length}`);
+if (lyrics.length !== 42) fail.push(`expected 42 lyric lines, got ${lyrics.length}`);
+for (const [label,re] of [
+  ['README runtime',/TypeScript\s*(?:\+|·|与)\s*Canvas\s*2D/i],
+  ['README duration',/04:03/],
+  ['README lyric count',/42\s*(?:句|行)/],
+  ['README author',/TUR1412/],
+  ['README collaborator opus55',/opus55/i],
+  ['README collaborator astra',/astra/i],
+  ['README license',/MIT License/],
+  ['README online site',/https:\/\/tur1412\.github\.io\/wheel-through-ages\//],
+]) if (!re.test(readme)) fail.push(`${label} missing`);
+for (const key of ['dev','build','preview','check','check:heroes','check:effects','audit','preview:image','preview:atlas','render','art:build']) {
+  if (!json.scripts[key]) fail.push(`package script missing: ${key}`);
+}
+for (const [scriptKey,script] of Object.entries(json.scripts)) {
+  for (const m of script.matchAll(/(?:bun run |bun )((?:scripts\/)[\w./:-]+\.ts)/g))
+    if (!has(m[1])) fail.push(`${scriptKey} points to a missing script: ${m[1]}`);
+}
+for (const img of readme.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["']/gi))
+  if (!/^(?:https?:|data:)/i.test(img[1]) && !has(img[1])) fail.push(`README image missing: ${img[1]}`);
+for (const link of readme.matchAll(/!?\[[^\]]*\]\(([^)]+)\)/g)) {
+  const target=link[1]; if (/^(?:https?:|mailto:|#)/i.test(target)) continue;
+  const path=target.split('#')[0]; if (path && !has(path)) fail.push(`README linked file missing: ${path}`);
+}
+// All project-local fragment links must resolve to a real heading in README.
+const slug=(s:string)=>s.toLowerCase().replace(/<[^>]*>/g,'').replace(/[`*_~]/g,'').replace(/[^\p{L}\p{N}\s-]/gu,'').trim().replace(/\s+/g,'-');
+const headings=new Set([...readme.matchAll(/^#{1,6}\s+(.+?)\s*#*$/gm)].map(m=>slug(m[1])));
+for (const link of readme.matchAll(/!?\[[^\]]*\]\((#[^)]+)\)/g)) {
+  const anchor=decodeURIComponent(link[1].slice(1)); if (!headings.has(anchor)) fail.push(`README anchor has no heading: ${link[1]}`);
+}
+// The visual atlas timestamps must point inside the matching rendered chapter.
+const atlas=read('scripts/make-atlas.ts');
+const focusBlock=atlas.match(/focusTime:Record<string,number>=\{([^}]+)\}/)?.[1]||'';
+const focus=new Map([...focusBlock.matchAll(/([\w]+):([\d.]+)/g)].map(m=>[m[1],Number(m[2])]));
+if (focus.size !== 16) fail.push(`atlas focus time count is ${focus.size}, expected 16`);
+for (const c of SCENES) {
+  const A=focus.get(c.id); if (A===undefined) { fail.push(`atlas focus time missing for ${c.id}`); continue; }
+  if (A<c.start || A>c.end) fail.push(`atlas focus ${c.id}=${A}s outside chapter ${c.start}–${c.end}s`);
+}
+const attribution=docs['ATTRIBUTION.md'];
+if (!/TUR1412/.test(attribution) || !/opus55/.test(attribution) || !/astra/.test(attribution)) fail.push('author/collaborator attribution incomplete');
+if (/鹈鹕.{0,16}(?:AI\s*助手|AI\s*工具)|使用[「“]鹈鹕[」”].{0,8}(?:助手|工具)/i.test(readme+attribution)) fail.push('outdated pelican-AI attribution remains');
+for (const p of ['LICENSE','assets/fonts/OFL.txt','assets/song.mp3','assets/song.lrc','assets/generated/art.json','assets/generated/continuations.json','docs/cover.jpg','docs/时代图录.jpg','docs/创作脉络.svg']) if(!has(p)) fail.push(`required project/document file missing: ${p}`);
+const ci=read('.github/workflows/ci.yml'); if(!/bun run check:docs/.test(ci)) fail.push('CI does not execute check:docs');
+console.log(JSON.stringify({passed:fail.length===0,markdownFiles:Object.keys(docs).length,chapters:SCENES.length,lyrics:lyrics.length,anchors:headings.size,images:[...readme.matchAll(/<img\b/gi)].length,atlasFocusEntries:focus.size,issues:fail},null,2));
+if(fail.length)process.exitCode=1;

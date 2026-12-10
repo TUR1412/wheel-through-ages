@@ -36,5 +36,7 @@ jobs:
         run: bun run check
       - name: Verify all articulated pelican rigs
         run: bun run check:heroes
+      - name: Verify documentation, links and chapter artwork
+        run: bun run check:docs
       - name: Scan tracked project files for secrets and local paths
         run: bun run audit
