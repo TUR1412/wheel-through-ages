@@ -1,5 +1,5 @@
 import { readFileSync, existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { resolve, dirname } from 'node:path';
 import { chapters, lyrics, PRE, DURATION } from '../src/data';
 import { SCENES } from '../src/world';
 
@@ -38,15 +38,24 @@ for (const [scriptKey,script] of Object.entries(json.scripts)) {
 }
 for (const img of readme.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["']/gi))
   if (!/^(?:https?:|data:)/i.test(img[1]) && !has(img[1])) fail.push(`README image missing: ${img[1]}`);
-for (const link of readme.matchAll(/!?\[[^\]]*\]\(([^)]+)\)/g)) {
-  const target=link[1]; if (/^(?:https?:|mailto:|#)/i.test(target)) continue;
-  const path=target.split('#')[0]; if (path && !has(path)) fail.push(`README linked file missing: ${path}`);
-}
-// All project-local fragment links must resolve to a real heading in README.
+// Check every Markdown document, not only the README. Resolve relative paths from
+// the containing file and verify local fragment links against that target's headings.
 const slug=(s:string)=>s.toLowerCase().replace(/<[^>]*>/g,'').replace(/[`*_~]/g,'').replace(/[^\p{L}\p{N}\s-]/gu,'').trim().replace(/\s+/g,'-');
-const headings=new Set([...readme.matchAll(/^#{1,6}\s+(.+?)\s*#*$/gm)].map(m=>slug(m[1])));
-for (const link of readme.matchAll(/!?\[[^\]]*\]\((#[^)]+)\)/g)) {
-  const anchor=decodeURIComponent(link[1].slice(1)); if (!headings.has(anchor)) fail.push(`README anchor has no heading: ${link[1]}`);
+const markdownFiles=Object.keys(docs); let checkedAnchors=0;
+for (const file of markdownFiles) {
+  const body=docs[file];
+  for (const link of body.matchAll(/!?\[[^\]]*\]\(([^)]+)\)/g)) {
+    let target=link[1]; if (/^(?:https?:|mailto:|data:)/i.test(target)) continue;
+    try { target=decodeURIComponent(target); } catch { fail.push(`${file} has malformed URL encoding: ${link[1]}`); continue; }
+    const hashIndex=target.indexOf('#'), pathPart=hashIndex<0?target:target.slice(0,hashIndex), anchor=hashIndex<0?'':target.slice(hashIndex+1);
+    const targetPath=pathPart?resolve(root,dirname(file),pathPart):resolve(root,file);
+    if (!existsSync(targetPath)) { fail.push(`${file} links to missing file: ${pathPart}`); continue; }
+    if (anchor && targetPath.toLowerCase().endsWith('.md')) {
+      const targetBody=readFileSync(targetPath,'utf8'), targetHeadings=new Set([...targetBody.matchAll(/^#{1,6}\s+(.+?)\s*#*$/gm)].map(m=>slug(m[1])));
+      checkedAnchors++;
+      if (!targetHeadings.has(anchor)) fail.push(`${file} links to missing heading: ${target}`);
+    }
+  }
 }
 // The visual atlas timestamps must point inside the matching rendered chapter.
 const atlas=read('scripts/make-atlas.ts');
@@ -62,5 +71,5 @@ if (!/TUR1412/.test(attribution) || !/opus55/.test(attribution) || !/astra/.test
 if (/鹈鹕.{0,16}(?:AI\s*助手|AI\s*工具)|使用[「“]鹈鹕[」”].{0,8}(?:助手|工具)/i.test(readme+attribution)) fail.push('outdated pelican-AI attribution remains');
 for (const p of ['LICENSE','assets/fonts/OFL.txt','assets/song.mp3','assets/song.lrc','assets/generated/art.json','assets/generated/continuations.json','docs/cover.jpg','docs/时代图录.jpg','docs/创作脉络.svg']) if(!has(p)) fail.push(`required project/document file missing: ${p}`);
 const ci=read('.github/workflows/ci.yml'); if(!/bun run check:docs/.test(ci)) fail.push('CI does not execute check:docs');
-console.log(JSON.stringify({passed:fail.length===0,markdownFiles:Object.keys(docs).length,chapters:SCENES.length,lyrics:lyrics.length,anchors:headings.size,images:[...readme.matchAll(/<img\b/gi)].length,atlasFocusEntries:focus.size,issues:fail},null,2));
+console.log(JSON.stringify({passed:fail.length===0,markdownFiles:Object.keys(docs).length,chapters:SCENES.length,lyrics:lyrics.length,checkedAnchors,images:[...readme.matchAll(/<img\b/gi)].length,atlasFocusEntries:focus.size,issues:fail},null,2));
 if(fail.length)process.exitCode=1;
