@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/ornaments/credits.svg" alt="落款与传承：TUR1412 / opus55 × astra" width="100%" />
+<img src="docs/ornaments/credits.svg" alt="落款与传承。松间夕照下，一只玉雕鹈鹕立在刻有行字的朱印上。" width="100%" />
 
 # 署名与素材契约
 
@@ -40,7 +40,9 @@
 - `assets/fonts/film-serif.woff2`：电影用 Noto Serif SC 子集。
 - `assets/generated/`：由本项目绘画源码生成、供浏览器运行的场景、角色素材。
 
-字体完整许可保留于 `assets/fonts/OFL.txt`。音乐与歌词的作者、录音与独立传播授权没有在本文件中擅自推断或代填。
+## 图录插画
+
+[月下骑行](docs/ornaments/frontispiece.svg)中的白羽鹈鹕与[创作脉络](docs/创作脉络.svg)中的唐代花轮车取自影片的角色原画。手卷、楼阁、轮盘与印石采用独立的 SVG 图层绘制。插画生成脚本见[架构图卷](docs/ARCHITECTURE.md#07-构建地图)。
 
 ## 参考
 

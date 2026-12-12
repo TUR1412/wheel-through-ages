@@ -1,14 +1,10 @@
 <div align="center">
 
 <a href="https://tur1412.github.io/wheel-through-ages/">
-<img src="docs/cover.jpg" alt="一轮过千秋：鹈鹕行经唐、宋与当代的音乐画卷。点击在线观赏。" width="100%" />
+<img src="docs/ornaments/frontispiece.svg" alt="在线观赏《一轮过千秋》。月下，白羽鹈鹕骑着黄铜自行车穿过拱桥，远处是青山与灯火。" width="100%" />
 </a>
 
-# 一轮过千秋
-
-<sub>W H E E L　T H R O U G H　A G E S</sub>
-
-**一只鹈鹕，骑过千年的山河。**
+# 一轮过千秋 · Wheel Through Ages
 
 作者 **[TUR1412](https://github.com/TUR1412)**　／　联合开发 **opus55 × astra**
 
@@ -30,7 +26,7 @@
 
 《一轮过千秋》以**鹈鹕骑行**串起十六段历史画卷。从文明初曙到当代，角色的身形、材质与载具依次变化，风景、歌词、音乐与动作沿同一条行旅路线展开。
 
-全片由 **TypeScript 与 Canvas 2D** 逐帧绘制。车轮接着地面，双足带动机构；风掠过远山与衣羽，灯火在角色之间传递。开卷时轮盘映出沿途山河，尾奏中画幅重新汇拢，成为旅程的回声。
+全片由 **TypeScript 与 Canvas 2D** 逐帧绘制。鹈鹕踏动脚下的机关，车轮顺着桥面起伏。行至宋代，一盏灯从岸边传到它的翼尖。开卷时映在轮盘里的山河，到了尾奏又一幅幅聚拢。
 
 <div align="center">
 
@@ -42,14 +38,14 @@
 
 ## 四时长卷
 
-四幅选页，四种材质。陶火的温度、长安的金色、宋雨的清润与星河的微光，取自影片中的真实时刻。纸色衬底与页边纹样用于图录排版，画面保留原始 16:9 比例。
+从陶土的暖赭到星河的冷蓝，沿着同一只鸟的羽色，可以看见时代变迁。
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/四时长卷-窄屏.jpg" />
   <img src="docs/四时长卷.jpg" alt="山河四阕：陶火初明、长安花开、一城烟雨、星河有约。四幅影片画面配以陶纹、花纹、水纹和晶体纹样。" width="100%" />
 </picture>
 
-<div align="center"><sub>实际渲染帧 · A 表示歌曲时间 · 窄屏按单列展卷</sub></div>
+<div align="center"><sub>影片原帧 · A 为歌曲时间，播放器时间比它多 3 秒</sub></div>
 
 ### 形随时代，动有来处
 
@@ -70,7 +66,7 @@
 
 <a href="docs/时代图录.jpg"><img src="docs/时代图录.jpg" alt="十六章图录：序、文明初曙、钟鼎之声、百家行旅、山河一统、丝路长风、云水之间、长安花开、一城烟雨、驿路天涯、青花远航、月照人间、风雨新章、万家灯火、星河有约与灯火相传。" width="100%" /></a>
 
-按歌曲时间排列。点击图片可查看原尺寸。
+[十六章原图](docs/时代图录.jpg)　·　[唐、宋与当代三幕剧照](docs/cover.jpg)　·　[星河有约单帧](docs/preview.jpg)
 
 </details>
 
@@ -118,20 +114,14 @@ bun run dev
 
 ## 创作脉络
 
-<img src="docs/ornaments/atelier.svg" alt="帧间有山河：绘画、骨架、镜头与音乐。" width="100%" />
+<picture>
+  <source media="(max-width: 720px)" srcset="docs/创作脉络-窄屏.svg" />
+  <img src="docs/创作脉络.svg" alt="手卷、彩陶、书印与花轮车串起四个步骤。原画和骨架生成分层素材，Bun 构建站点，GitHub Pages 发布，浏览器用 Canvas 2D 按音乐时间逐帧绘制。" width="100%" />
+</picture>
 
-场景绘画、活动骨架、镜头和歌词从源码生成；播放器按章节取得素材，并在同一音乐时间上合成画面。美术源文件与预生成资源同时保留，能直接播放，也能重新构建。
+<div align="center"><sub>手卷绘景　·　陶轮成形　·　钤印成册　·　花轮启程</sub></div>
 
-<details>
-<summary><b>展开 · 从源码到画面的流程图</b></summary>
-
-<br />
-
-<img src="docs/创作脉络.svg" alt="原创绘画经过素材构建和静态发布，由浏览器按需加载，以 Canvas 2D 与音乐时间逐帧合成画面。" width="100%" />
-
-详细时间关系、加载路径、渲染层次与调试 API 见 [架构图卷](docs/ARCHITECTURE.md)。
-
-</details>
+同一只鹈鹕在卷首骑着黄铜自行车，在这里换上了唐代的花轮车。两幅插图都取用了影片的[角色绘画源码](src/heroes-early.ts)。播放时，车轮、脚踏和羽翼各自运动，镜头沿着道路跟随。
 
 ### 文档索引
 
@@ -150,8 +140,10 @@ bun run dev
 | `bun run check:heroes` / `bun run check:effects` | 角色动作／Canvas 特效检查 |
 | `bun run check:docs` / `bun run audit` | 文档引用／敏感模式扫描 |
 | `bun run art:build` | 从绘画源码重建素材 |
-| `bun run preview:image` / `bun run preview:atlas` | 生成封面／十六章图录 |
-| `bun run preview:four-scenes` / `bun run preview:ornaments` | 生成四幅选页／羽纹页眉与分隔纹样 |
+| `bun run preview:image` / `bun run preview:atlas` | 生成三幕剧照和十六章图录 |
+| `bun run preview:four-scenes` | 生成《山河四阕》的双列和单列选页 |
+| `bun run preview:ornaments` | 绘制卷首、三幅页眉和金羽分隔纹样 |
+| `bun run preview:project-atlas` | 绘制横版和窄屏版创作流程图 |
 
 ```text
 src/           绘画、动作、镜头、特效、歌词与播放器

@@ -16,6 +16,7 @@
     "preview:image": "bun scripts/make-preview.ts",
     "preview:atlas": "bun scripts/make-atlas.ts",
     "preview:four-scenes": "bun scripts/make-four-scenes.ts",
+    "preview:project-atlas": "bun scripts/make-project-atlas.ts",
     "preview:ornaments": "bun scripts/make-doc-ornaments.ts",
     "render": "bun scripts/render.ts",
     "art:build": "bun scripts/build-art.ts && bun scripts/build-continuations.ts"

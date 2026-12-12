@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="ornaments/atelier.svg" alt="帧间有山河：绘画、骨架、镜头与音乐的羽纹轮盘页眉。" width="100%" />
+<img src="ornaments/atelier.svg" alt="帧间有山河。月下楼阁前，金羽环抱一面嵌玉轮盘。" width="100%" />
 
 # 架构图卷
 
@@ -35,7 +35,12 @@
 
 ## 02 · 源码如何成为一帧
 
-<img src="创作脉络.svg" alt="绘画源码经过 Bun 构建形成静态站点，发布到 GitHub Pages 后由浏览器加载，并按音乐时间逐帧绘制 Canvas 画面。" width="100%" />
+<picture>
+  <source media="(max-width: 720px)" srcset="创作脉络-窄屏.svg" />
+  <img src="创作脉络.svg" alt="从原画与骨架到逐帧演出。绘画源码生成素材，Bun 构建静态站点，GitHub Pages 发布，浏览器按音乐时间绘制画面。" width="100%" />
+</picture>
+
+卷中的四件器物依次对应原画、素材、发布和演出。时间轴以影片时间 `T` 标刻度，歌曲开始时 `T = 3`。
 
 <details>
 <summary><b>展开数据流：构建阶段与浏览器运行阶段</b></summary>
@@ -140,9 +145,10 @@ bun run dev
 | `bun run build` | 打包浏览器脚本、索引和逐章素材至被忽略的 `dist/`。 |
 | `bun run preview` | 通过带音频 Range 支持的本地 HTTP 服务预览 `dist/`。 |
 | `bun run art:build` | 由场景与角色程序重建预生成素材；中间 SVG／WebP 位于 `reports/art/`。 |
-| `bun run preview:image` / `bun run preview:atlas` | 以真实渲染帧生成封面与十六章视觉图录。 |
+| `bun run preview:image` / `bun run preview:atlas` | 取影片原帧生成三幕剧照和十六章图录。 |
 | `bun run preview:four-scenes` | 生成桌面双列、窄屏单列的四幅选页，保持原画比例。 |
-| `bun run preview:ornaments` | 生成文档的羽纹页眉与分隔纹样。 |
+| `bun run preview:ornaments` | 生成月下骑行卷首、三幅页眉与金羽分隔纹样。 |
+| `bun run preview:project-atlas` | 用同一组插画生成横版和窄屏版创作流程图。 |
 | `bun run render --times=8,86.6,159.5,233` | 在 `reports/frames/` 写出指定影片时刻的静帧。 |
 
 `dist/` 以相对路径引用音乐、字体、缩略图与分章 JSON，适用于 GitHub Pages 子路径。Pages 工作流在推送至 `main` 后自动构建和发布；站点入口为 [tur1412.github.io/wheel-through-ages](https://tur1412.github.io/wheel-through-ages/)。
@@ -154,7 +160,7 @@ bun run dev
 | `bun run check` | 42 句歌词的原词与时间、章节映射、16 章覆盖、49 个关键帧、镜头连续、倒序 seek、宋代交接灯与脚部接触。 |
 | `bun run check:heroes` | 16 套角色骨架与载具，及多相位脚部接触。 |
 | `bun run check:effects` | 开卷、高潮、尾声、Canvas 状态恢复与倒序图像确定性。 |
-| `bun run check:docs` | 文档链接、锚点、图片引用、署名与章节图录取帧范围。 |
+| `bun run check:docs` | 文档链接、锚点、图片引用、SVG 内部引用与再生成一致性、署名与图录取帧范围。 |
 | `bun run audit` | 仓库文件清单及已配置的敏感模式扫描。 |
 
 上述脚本验证的是确定性与结构，不替代对连续播放、歌词可读性及艺术节奏的实际审看。

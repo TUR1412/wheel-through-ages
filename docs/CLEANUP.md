@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="ornaments/edition.svg" alt="留其本，去其繁：源文件、构建、校验与版本的书页纹样页眉。" width="100%" />
+<img src="ornaments/edition.svg" alt="留其本，去其繁。江上帆影映入展开的山水手卷，卷下是青绢线装书。" width="100%" />
 
 # 版本整理札记
 
@@ -12,7 +12,7 @@
 
 ## 整理范围
 
-当前仓库是一份能从源码构建、可直接运行的独立项目。清理限于项目副本；正式交付、旧包与动画工作区不属于本仓库版本控制内容。
+仓库同时保留绘画源码与预生成素材。首次运行直接使用现有素材，改画后可从源码重新生成。
 
 | 项目 | 纳入版本控制 | 本地产生／忽略 |
 | --- | --- | --- |
@@ -35,7 +35,11 @@
 
 场景与角色绘画源码随仓库保留。执行 `bun run art:build` 可从这些源码重建预生成素材；`bun run build` 随后输出可部署到 `dist/` 的完整静态站。
 
-此前验证过两个预生成源文件：重建后 JSON 内容及 SHA-256 与构建前一致。这保证预生成文件不是不可复现的手工快照。
+在同一构建环境中，两份预生成素材重建前后的 SHA-256 一致。
+
+### 文档插画
+
+卷首、页眉和分隔纹样由 `bun run preview:ornaments` 生成，双版流程图由 `bun run preview:project-atlas` 生成。两条命令共用[山水与角色](../scripts/doc-landscape.ts)和[器物材质](../scripts/doc-svg-art.ts)的矢量图层。
 
 ## QA 检查范围
 
@@ -45,7 +49,7 @@
 | `bun run check` | 42 句原词与时间映射、16 章、49 个关键影片时间、镜头跟随、8 次倒序 seek、宋代交接灯与脚部接触 |
 | `bun run check:heroes` | 16 套骨架与载具、多个动作相位的接触误差 |
 | `bun run check:effects` | Canvas 状态恢复与 11 组倒序像素哈希 |
-| `bun run check:docs` | 文档引用、锚点、图片以及图录取帧与章节范围 |
+| `bun run check:docs` | 文档链接与锚点、SVG 引用及再生成一致性、图录取帧与章节范围 |
 | `bun run audit` | 仓库文件清单、常见凭据模式及本机标识模式 |
 
 代码检查用于验证构建、确定性与几何接触，不代替整片原速观赏和艺术审稿。
@@ -54,7 +58,7 @@
 
 - **原创 TypeScript 与程序生成美术：** MIT，见根目录 `LICENSE`。
 - **字体子集：** SIL OFL 1.1，见 `assets/fonts/OFL.txt`。
-- **歌曲与歌词：** 随项目提供，不包含在 MIT 授权范围；未对来源或权利做超出资料的推断。
+- **歌曲与歌词** 随项目提供，授权范围见[素材契约](../ATTRIBUTION.md)。
 
 作者 **TUR1412**；联合开发 **opus55 × astra**。细项见 [`ATTRIBUTION.md`](../ATTRIBUTION.md)。
 
