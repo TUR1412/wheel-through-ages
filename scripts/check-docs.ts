@@ -31,7 +31,7 @@ for (const [label,re] of [
   ['README license',/MIT License/],
   ['README online site',/https:\/\/tur1412\.github\.io\/wheel-through-ages\//],
 ]) if (!re.test(readme)) fail.push(`${label} missing`);
-for (const key of ['dev','build','preview','check','check:docs','check:heroes','check:effects','audit','preview:image','preview:atlas','preview:four-scenes','preview:ornaments','preview:project-atlas','render','art:build']) {
+for (const key of ['dev','build','preview','check','check:docs','check:heroes','check:effects','check:r7-assets','audit','preview:image','preview:atlas','preview:four-scenes','preview:ornaments','preview:project-atlas','render','art:build']) {
   if (!json.scripts[key]) fail.push(`package script missing: ${key}`);
 }
 for (const [scriptKey,script] of Object.entries(json.scripts)) {

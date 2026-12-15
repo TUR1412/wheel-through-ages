@@ -73,23 +73,23 @@ flowchart TD
 | --- | --- |
 | **原画定义** | `scenes-early.ts`、`scenes-late.ts`、`heroes-early.ts`、`heroes-late.ts` 描绘场景、时代角色及载具。 |
 | **行为定义** | `creature-profiles.ts`、`driver-controls.ts`、`world.ts`、`choreography.ts` 定义骨架、接触、行程与相机。 |
-| **预生成资源** | `assets/generated/art.json` 保存场景画层、演员、角色骨架与缩略图；`continuations.json` 保存长画幅延展。 |
-| **发布索引** | `bun run build` 将素材拆为小型 `art.json`、`thumbs.json`、16 份场景 JSON 与 16 份角色 JSON。 |
-| **运行时** | `bootstrap.ts` 载入小索引及延展；`player.ts` 按可见章节取得画层与角色骨架，不先下载整本约 9 MB 的资源 JSON。 |
+| **预生成资源** | `assets/generated/art.json` 保存场景画层、演员、角色骨架与缩略图；`continuations.json` 保存长画幅延展；`assets/r7/` 保存 745 张 R7 高分辨率关节、轮组、活动物件和场景层 WebP。 |
+| **发布索引** | `bun run build` 先绑定 R7 图像、再处理场景延展与宋代交灯，输出小型 `art.json`、`thumbs.json`、16 份场景 JSON、16 份角色 JSON，并复制相对路径的 `assets/r7/`。 |
+| **运行时** | `bootstrap.ts` 载入小索引及延展；`player.ts` 按可见章节取得画层与角色骨架，不先下载整本约 9 MB 的资源 JSON，也不下载 R7 没有使用的全身底图。 |
 
-浏览器以懒加载展开章节，所以 GitHub Pages 不必先等待一个巨型 JSON 完整传输。图片仍保留 WebP data URL，分章 JSON 不需要额外图像服务器或密钥。
+浏览器以懒加载展开章节，所以 GitHub Pages 不必先等待一个巨型 JSON 完整传输。未重新精绘的基础画层仍可使用 WebP data URL；R7 独立关节和场景资源使用相对 URL，适配 GitHub Pages 子路径，不需要额外图像服务器或密钥。
 
 ## 03 · Canvas 的舞台层次
 
-每个影片时间 `T` 进入 `renderer.ts` 的同一条确定性绘制路径：
+每个影片时间 `T` 进入 `renderer.ts` 的同一条确定性绘制路径；电影版由 `cinema-renderer.ts` 分层编排 R7 灯光、船只、近岸、角色与前景遮挡：
 
 | 顺序 | 画层 | 主要模块 |
 | :---: | --- | --- |
-| 01 | 底色、画框、远／中景与道路连接 | `renderer.ts`、`landscape.ts` |
-| 02 | 远层人物、场景互动、章节编排、材质与后层歌词 | `living-scenes.ts`、`visible-interactions.ts`、`chorus-production.ts`、`cinematic-fx.ts` |
-| 03 | 接触阴影、鹈鹕与载具、近景遮挡 | `creatures.ts`、场景裁切 |
-| 04 | 前层互动、高潮构图、前层歌词与章节题签 | `scene-ensemble.ts`、`kinetic-lyrics.ts`、`chorus-materials.ts` |
-| 05 | 开卷／尾奏、暗角与首尾淡变 | `bookend-cinema.ts`、`coda-score.ts` |
+| 01 | 底色、远／中景、对岸布景与道路连接 | `cinema-renderer.ts`、`film-landscape.ts`、`film-direction.ts` |
+| 02 | 远层群演、鱼灯/船灯与场景互动、章节编排、岸景特效 | `living-scenes.ts`、`scene-ensemble.ts`、`film-tang.ts`、`film-song.ts`、`film-city.ts` |
+| 03 | 接触阴影、按真实 alpha 受光的活动鹈鹕与载具、近景遮挡 | `creatures.ts`、`r7-light.ts`、场景裁切 |
+| 04 | 前层互动、高潮构图、活动光效、歌词与章节题签 | `film-events.ts`、`film-lyrics.ts`、`film-bookends.ts` |
+| 05 | 开卷／尾奏、柔光倒影、暗角与首尾淡变 | `film-bookends.ts`、`coda-score.ts` |
 
 绘画状态以 Canvas `save / restore` 隔离；后景与前景分阶段绘制，使主体可以被场景遮挡，也能越出画框进入下一章。
 
@@ -144,7 +144,7 @@ bun run dev
 | --- | --- |
 | `bun run build` | 打包浏览器脚本、索引和逐章素材至被忽略的 `dist/`。 |
 | `bun run preview` | 通过带音频 Range 支持的本地 HTTP 服务预览 `dist/`。 |
-| `bun run art:build` | 由场景与角色程序重建预生成素材；中间 SVG／WebP 位于 `reports/art/`。 |
+| `bun run art:build` | 由场景与角色程序重建基底资源、延展及 745 张 R7 WebP；中间 SVG 位于被忽略的 `reports/art/`。 |
 | `bun run preview:image` / `bun run preview:atlas` | 取影片原帧生成三幕剧照和十六章图录。 |
 | `bun run preview:four-scenes` | 生成桌面双列、窄屏单列的四幅选页，保持原画比例。 |
 | `bun run preview:ornaments` | 生成月下骑行卷首、三幅页眉与金羽分隔纹样。 |
@@ -158,6 +158,7 @@ bun run dev
 | 命令 | 检验范围 |
 | --- | --- |
 | `bun run check` | 42 句歌词的原词与时间、章节映射、16 章覆盖、49 个关键帧、镜头连续、倒序 seek、宋代交接灯与脚部接触。 |
+| `bun run check:r7-assets` | 745 张 R7 WebP 签名、体积、引用完整性与准确数量。 |
 | `bun run check:heroes` | 16 套角色骨架与载具，及多相位脚部接触。 |
 | `bun run check:effects` | 开卷、高潮、尾声、Canvas 状态恢复与倒序图像确定性。 |
 | `bun run check:docs` | 文档链接、锚点、图片引用、SVG 内部引用与再生成一致性、署名与图录取帧范围。 |

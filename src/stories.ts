@@ -1,4 +1,3 @@
-import {artScene,ridePose} from './world';
 /**
  * 一轮过千秋 · 器物叙事层
  * Stateless, song seconds A (NOT film T), screen coordinates 1920 × 1080.
@@ -39,7 +38,11 @@ export function storyPoint(c:StoryCamera,x:number,y:number):Pt {
   return [960+dx*co-dy*si,540+dx*si+dy*co];
 }
 /** Includes paintScene's local scale and parallax, not just chapter placement. */
-function scenePoint(c:StoryCamera,id:string,x:number,y:number,layer:'far'|'mid'|'near'='mid'):Pt {const ch=artScene(id);return storyPoint(c,ch.x+x,y+(layer==='far'?0:ch.artY||0));}
+function scenePoint(c:StoryCamera,id:string,x:number,y:number,layer:'far'|'mid'|'near'='mid'):Pt {
+  const left=eras.indexOf(id)*2780,dx=c.x-left-960;
+  const [scale,f]=layer==='far'?[1.06,.025]:layer==='near'?[1.045,-.045]:[1.025,.01];
+  return storyPoint(c,left+x*scale-960*(scale-1)+dx*f,y*scale-540*(scale-1));
+}
 function path(g:any,fn:()=>void,fill:any,stroke?:any,width=1){g.beginPath();fn();if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke();}}
 function ellipse(g:any,p:Pt,rx:number,ry:number,fill:any,stroke?:any,width=1){path(g,()=>g.ellipse(p[0],p[1],Math.max(.01,rx),Math.max(.01,ry),0,0,TAU),fill,stroke,width);}
 function line(g:any,a:Pt,b:Pt,col:any,w=1){path(g,()=>{g.moveTo(...a);g.lineTo(...b);},null,col,w);}
@@ -69,7 +72,14 @@ function petal(g:any,p:Pt,len:number,w:number,angle:number,tone:string,open=1){
   path(g,()=>{g.moveTo(0,0);g.bezierCurveTo(-w,-len*.2,-w*1.2,-len*.93,-w*.18,-len);g.bezierCurveTo(w*.2,-len*1.09,w*1.14,-len*.73,w*.65,-len*.43);g.quadraticCurveTo(w*.36,-len*.05,0,0);},gr,'#d8af8b',.7);
   path(g,()=>{g.moveTo(0,-2);g.quadraticCurveTo(-w*.04,-len*.48,-w*.16,-len*.93);},null,'#f4ccb0',.7);g.restore();
 }
-function frontWheel(c:StoryCamera,assets:StoryAssets,id:string,A:number){const h=assets.heroes?.[id],wh=h?.wheels?.reduce((best:any,w:any)=>!best||w.x>best.x?w:best,null)||{x:735,y:605,r:85},pose=ridePose(A,h),dx=(wh.x-500)*pose.scale,dy=(wh.y-690)*pose.scale;return {p:storyPoint(c,pose.x+dx*Math.cos(pose.angle)-dy*Math.sin(pose.angle),pose.y+dx*Math.sin(pose.angle)+dy*Math.cos(pose.angle)),r:wh.r*pose.scale*c.S};}
+function frontWheel(c:StoryCamera,assets:StoryAssets,id:string,A:number){
+  const h=assets.heroes?.[id],wh=h?.wheels?.reduce((best:any,w:any)=>!best||w.x>best.x?w:best,null)||{x:735,y:605,r:85};
+  const T=A+3,mode=h?.motion||'roll',bob=mode==='glide'?Math.sin(T*1.3)*7:mode==='sail'?Math.sin(T*1.6)*4:Math.sin(T*7)*1.3;
+  const rot=mode==='glide'?Math.sin(T*.8)*.012:Math.sin(T*1.8)*.003;
+  const dx=(wh.x-500)*.83,dy=(wh.y-690)*.83;
+  const p=storyPoint(c,c.px+dx*Math.cos(rot)-dy*Math.sin(rot),850-bob-(h?.lift||0)+dx*Math.sin(rot)+dy*Math.cos(rot));
+  return {p,r:wh.r*.83*c.S};
+}
 function faceProtection(g:any,c:StoryCamera){
   // Foreground objects never overprint the rider's eye / beak. Back pass is occluded naturally.
   const p=storyPoint(c,c.px+155,850-355);
@@ -117,14 +127,14 @@ function smallBird(g:any,p:Pt,size:number,spread:number,white:number,angle:numbe
 }
 function potteryBird(g:any,A:number,c:StoryCamera,u:number,stage:StoryStage){
   const pot=scenePoint(c,'dawn',1655,768.07),ground=storyPoint(c,c.px,850),flight=sm(.10,.78,u);
-  const end:Pt=[clamp(ground[0]+505,1280,1650),clamp(ground[1]-430,380,450)];
+  const end:Pt=[clamp(ground[0]+505,1280,1650),clamp(ground[1]-565,260,340)];
   // Lift clear of the full-size pottery rider before crossing to the right.
   const p=cubic(add(pot,0,38),add(pot,75,-570),add(end,-160,-80),end,flight);
   if(stage===0){
     if(u<.48){g.save();g.globalAlpha*=1-sm(.3,.48,u);ellipse(g,pot,21*c.S,5.8*c.S,'#423b32','#e9c18b',1);g.restore();}
     g.save();if(u<.35){g.beginPath();g.rect(0,-100,1920,pot[1]+100);g.clip();}
     const flap=.76+.19*Math.sin(u*TAU*1.7),spread=sm(.02,.46,u)*flap;
-    smallBird(g,p,mix(.26,.96,sm(0,.57,u))*c.S,spread,sm(.12,.7,u),-.13+.13*Math.sin(u*Math.PI));
+    smallBird(g,p,mix(.26,1.13,sm(0,.57,u))*c.S,spread,sm(.12,.7,u),-.13+.13*Math.sin(u*Math.PI));
     g.restore();
   }else{
     g.save();g.globalAlpha*=1-sm(.26,.51,u);path(g,()=>g.ellipse(...pot,22*c.S,5.8*c.S,0,0,Math.PI),null,'#d4a16c',3);g.restore();
@@ -344,9 +354,9 @@ const painters:Record<string,Function>={
   'river-handoff':lampHandoff,'porcelain-sail':porcelainSail,'star-wing':starWing,
 };
 /** Two explicit screen-space passes. No-op outside nine bounded events. */
-export function drawWorkStory(g:any,A:number,cam:StoryCamera,assets:StoryAssets={},stage:StoryStage=0){
+export function drawStory(g:any,A:number,cam:StoryCamera,assets:StoryAssets={},stage:StoryStage=0){
   if(!Number.isFinite(A)||!cam||!(cam.S>0)||(stage!==0&&stage!==1))return;
-  for(const ev of STORY_EVENTS.filter(e=>['moon-wheel','pot-bird','bamboo-road'].includes(e.id))){
+  for(const ev of STORY_EVENTS){
     if(A<=ev.start||A>=ev.end)continue;
     const u=(A-ev.start)/(ev.end-ev.start),alpha=sm(0,.085,u)*(1-sm(.9,1,u));
     if(alpha<=0)continue;

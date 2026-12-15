@@ -44,7 +44,64 @@ export function reactionAt(A:number,id:string){
  return {look:d.active?d.look:thought*.45+accent*.16,lean:clamp(speed(A)/450,0,1)*.10+d.lean,effort:clamp(speed(A)/450,.12,1),wing:d.active?d.open:.08+accent*.24,beak:clamp(accent*.38,0,1),breath,accent:d.active?d.attack:accent,chorus:chorus?1:0};
 }
 export type Pose={x:number,y:number,angle:number,distance:number,speed:number,phase:number,sceneId:string,surface:string,contacts:Array<{x:number,y:number}>,reaction:ReturnType<typeof reactionAt>,scale:number};
+// Geometric clearance of a circular wheel is determined by the lowest admissible
+// axle position over the entire lower semicircle. On concave landings the nearest
+// local tangent can be the wrong one. Heights are static in this score. Only the
+// surface's scene label depends on time, so the integer samples can be shared.
+const roadStart=-3600,roadHeights=new Float64Array(60000).fill(NaN);
+function roadHeight(x:number,A:number){
+ const n=x-roadStart;
+ if(n<0||n>=roadHeights.length)return surfaceAt(x,A).y;
+ if(Number.isNaN(roadHeights[n]))roadHeights[n]=surfaceAt(x,A).y;
+ return roadHeights[n];
+}
+function wheelSupport(cx:number,r:number,A:number){
+ let q=Math.round(cx),low=Infinity;
+ for(let j=Math.ceil(cx-r);j<=cx+r;j++){
+  const dx=j-cx,v=roadHeight(j,A)-Math.sqrt(Math.max(0,r*r-dx*dx));
+  if(v<low){low=v;q=j;}
+ }
+ // Refine the actual spline near the global minimum, retaining the best value
+ // even at a non-differentiable junction between surfaces.
+ let l=Math.max(cx-r,q-1.25),h=Math.min(cx+r,q+1.25);
+ for(let i=0;i<12;i++){
+  const u=(l+h)*.5,dx=u-cx,bottom=Math.sqrt(Math.max(1e-9,r*r-dx*dx)),s=surfaceAt(u,A),v=s.y-bottom;
+  if(v<low){low=v;q=u;}
+  if(s.slope+dx/bottom>0)h=u;else l=u;
+ }
+ return {x:q,y:surfaceAt(q,A).y,axle:low};
+}
+const filmPoses=new WeakMap<object,Map<number,Pose>>();
+function supportPose(A:number,h:any):Pose{
+ let cache=filmPoses.get(h);if(!cache){cache=new Map();filmPoses.set(h,cache);}
+ const found=cache.get(A);if(found)return {...found};
+ const x=ride(A),scale=.83,ws=h.wheels,back=ws.reduce((a:any,b:any)=>a.x<b.x?a:b),front=ws.reduce((a:any,b:any)=>a.x>b.x?a:b),single=back===front;
+ const f=(w:any,angle:number)=>{
+  const dx=(w.x-500)*scale,dy=(w.y-690)*scale,si=Math.sin(angle),co=Math.cos(angle);
+  const u=dx*co-dy*si,v=dx*si+dy*co,s=wheelSupport(x+u,w.r*scale,A);
+  const slope=(x+u-s.x)/Math.max(.001,s.y-s.axle);
+  return {x:s.x,y:s.y,base:s.axle-v,deriv:-slope*v-u};
+ };
+ // A unicycle balances above its axle. A long secant prevents a short ramp from
+ // tipping the whole rig through the paving while the wheel is still behind it.
+ let angle=single?.46*Math.atan((surfaceAt(x+190,A).y-surfaceAt(x-110,A).y)/300):Math.atan((surfaceAt(x+145,A).y-surfaceAt(x-145,A).y)/290);
+ let rear=f(back,angle),fore=single?rear:f(front,angle);
+ if(!single){
+  let lo=-.95,hi=.95;
+  for(let i=0;i<14&&Math.abs(fore.base-rear.base)>.0003;i++){
+   const residual=fore.base-rear.base,df=fore.deriv-rear.deriv;
+   if(residual>0)lo=angle;else hi=angle;
+   const guess=angle-residual/df;
+   angle=Number.isFinite(guess)&&guess>lo&&guess<hi?guess:(lo+hi)*.5;
+   rear=f(back,angle);fore=f(front,angle);
+  }
+ }
+ const id=h.id||h.rig?.profileId||'default',d=direction(A),hop=id==='tang'?d.jump:0;
+ const pose:Pose={x,y:Math.min(rear.base,fore.base)-hop,angle:angle-(hop>0?.055*Math.sin(Math.PI*d.t/.65):0),distance:x+1900,speed:speed(A),phase:(x+1900)/90,sceneId:id,surface:hop>.01?'air':surfaceAt(x,A).kind,contacts:[rear,fore].map(q=>({x:q.x,y:q.y})),reaction:reactionAt(A,id),scale};
+ if(cache.size>=1024)cache.delete(cache.keys().next().value!);cache.set(A,pose);return {...pose};
+}
 export function ridePose(A:number,hero?:any):Pose{
+ if(hero?.filmContact&&hero.wheels?.length)return supportPose(A,hero);
  const x=ride(A),c=SCENES.find(c=>x>=c.x&&x<=c.right),id=c?.id==='pro'?'default':c?.id||'default',h=hero;
  const scale=.83,ws=[...(h?.wheels||[{x:300,y:590,r:100},{x:730,y:590,r:100}])].sort((a,b)=>a.x-b.x),rear=ws[0],front=ws.at(-1)||rear;
  let a=Math.atan(surfaceAt(x,A).slope),y=850;

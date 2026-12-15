@@ -1,6 +1,34 @@
-import {patchWorkSource} from './asset-normalize';
-import {mountDriverBench} from './driver-bench';
-import {camera,ride,speed,sceneAt,worldPoint,SCENES} from './world';
-(window as any).FILM_DEBUG={camera,ride,speed,sceneAt,worldPoint,scenes:SCENES,version:'1.0.0'};
-const el=document.getElementById('art-data')!;
-(async()=>{const data=patchWorkSource(JSON.parse(el.textContent||'{}'));const[extraResponse,thumbsResponse]=await Promise.all([fetch('./continuations.json'),fetch('./thumbs.json')]);if(!extraResponse.ok)throw new Error('Scene continuations failed');if(!thumbsResponse.ok)throw new Error('Scene thumbnails failed');for(const[id,src]of Object.entries(await extraResponse.json()))if(data.scenes[id])data.scenes[id].continuation=src;const thumbs=await thumbsResponse.json();for(const[id,src]of Object.entries(thumbs)as any)if(data.scenes[id])data.scenes[id].thumb=src;el.textContent=JSON.stringify(data);await import('./player');if(new URLSearchParams(location.search).get('inspect')==='drive'){const start=()=>{if((window as any).SCROLL?.status().ready)mountDriverBench();else requestAnimationFrame(start);};start();}})().catch(e=>{console.error(e);const label=document.getElementById('loading-label');if(label)label.textContent='画卷未能展开 · 请刷新重试';});
+import { mountDriverBench } from './driver-bench';
+
+// The published edition is the continuous R7 film, not the isolated local review build.
+(window as any).FILM_MODE = true;
+const el = document.getElementById('art-data');
+if (!el) throw new Error('Missing artwork manifest');
+(async () => {
+  const [continuationsResponse, thumbsResponse] = await Promise.all([
+    fetch('./continuations.json'),
+    fetch('./thumbs.json'),
+  ]);
+  if (!continuationsResponse.ok || !thumbsResponse.ok) throw new Error('Artwork index failed to load');
+  const [continuations, thumbs] = await Promise.all([continuationsResponse.json(), thumbsResponse.json()]);
+  const data = JSON.parse(el.textContent || '{}');
+  for (const [id, src] of Object.entries(continuations) as [string, string][]) {
+    if (data.scenes[id]) data.scenes[id].continuation = src;
+  }
+  for (const [id, src] of Object.entries(thumbs) as [string, string][]) {
+    if (data.scenes[id]) data.scenes[id].thumb = src;
+  }
+  el.textContent = JSON.stringify(data);
+  await import('./player');
+  if (new URLSearchParams(location.search).get('inspect') === 'drive') {
+    const start = () => {
+      if ((window as any).SCROLL?.status().ready) mountDriverBench();
+      else requestAnimationFrame(start);
+    };
+    start();
+  }
+})().catch((error) => {
+  console.error(error);
+  const label = document.getElementById('loading-label');
+  if (label) label.textContent = '画卷未能展开 · 请刷新重试';
+});

@@ -1,6 +1,7 @@
 import {creatureProfile,type CreatureProfile,type V2} from './creature-profiles';
 import type {RigAsset} from './creature-assets';
 import {sampleDrive,drawDrive,driveLegLengths} from './driver-controls';
+import {rimLight,transmission,webbing} from './r7-motion';
 export type CreaturePose={x:number,y:number,angle:number,distance:number,speed:number,phase?:number,scale?:number,sceneId?:string,surface?:'road'|'bridge'|'water'|'air',contacts?:Array<{x:number,y:number}>,reaction?:{look?:number,lean?:number,effort?:number,wing?:number,beak?:number}};
 export type LoadedCreature={id?:string,rig?:{profileId:string,version:number},rigSVG:RigAsset[],wheels:Array<{x:number,y:number,r:number,image?:any}>,[k:string]:any};
 const TAU=Math.PI*2,clamp=(x:number,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a:number,b:number,t:number)=>a+(b-a)*t;
@@ -58,8 +59,22 @@ function drawCovers(g:any,parts:RigAsset[],p:CreatureProfile,a:ReturnType<typeof
 export function drawCreature(g:any,hero:LoadedCreature,pose:CreaturePose,T:number,pass:'all'|'back'|'front'|0|1='all'){
  if(!hero?.rigSVG?.length)return;const p=profileFor(hero),scale=pose.scale??.83,parts=hero.rigSVG,radius=hero.wheels.reduce((s,w)=>s+w.r,0)/Math.max(1,hero.wheels.length),a=animation(p,pose,T,radius),drawBack=pass==='all'||pass==='back'||pass===0,drawFront=pass==='all'||pass==='front'||pass===1;
  g.save();g.translate(pose.x,pose.y);g.rotate(pose.angle);g.scale(scale,scale);g.translate(-500,-690);
- if(drawBack){drawLeg(g,a.legs[0],p,false,a.drive.mode==='pedal');for(const w of hero.wheels){if(!w.image)continue;g.save();g.translate(w.x,w.y);g.rotate(pose.distance/(w.r*scale));g.drawImage(w.image,-w.r,-w.r,w.r*2,w.r*2);g.restore();}parts.filter(v=>v.kind==='chassisBack').forEach(v=>paint(g,v));}
- if(drawFront){drawCrank(g,p,a);drawDrive(g,p,a.drive,a.wingPoint(p.wing.wrist),a.legs,hero.wheels,0);
+ const ornate=hero.surfaceEdition===7;
+ if(drawBack){
+  drawLeg(g,a.legs[0],p,false,a.drive.mode==='pedal');
+  if(ornate)webbing(g,p,a.legs[0],false,a.drive.mode);
+  for(const w of hero.wheels){
+   if(!w.image)continue;
+   const spin=pose.distance/(w.r*scale);
+   g.save();g.translate(w.x,w.y);g.rotate(spin);g.drawImage(w.image,-w.r,-w.r,w.r*2,w.r*2);g.restore();
+   if(ornate)rimLight(g,p,w,spin,T,pose.angle);
+  }
+  parts.filter(v=>v.kind==='chassisBack').forEach(v=>paint(g,v));
+ }
+ if(drawFront){
+  if(ornate&&a.drive.mode==='pedal')transmission(g,p,a.drive,hero.wheels,a.crank,T);
+  drawCrank(g,p,a);drawDrive(g,p,a.drive,a.wingPoint(p.wing.wrist),a.legs,hero.wheels,0);
+  if(ornate&&a.drive.mode!=='pedal')transmission(g,p,a.drive,hero.wheels,a.crank,T);
   for(const asset of parts.filter(v=>v.kind==='tailFeather')){const k=asset.index||0,n=asset.count||1;g.save();if(p.id==='rep'&&asset.source?.startsWith('04')){headTransform(g,p,a);transformAround(g,[619,300],Math.sin(a.wingPhase-1.25)*.045);}else{torsoTransform(g,p,a);transformAround(g,p.tail.pivot,a.tail);transformAround(g,asset.pivot||p.tail.pivot,Math.sin(a.wingPhase-1.25-k*.12)*.05+(k/Math.max(n-1,1)-.5)*.065);}paint(g,asset);g.restore();}
   drawWing(g,parts,p,a,'back');for(const body of parts.filter(v=>v.kind==='body'))drawSkin(g,body,p,a);
   // Near leg has a single front owner; hide the hip root under the belly, retain the knee and pedal in front of the frame.
@@ -69,7 +84,7 @@ export function drawCreature(g:any,hero:LoadedCreature,pose:CreaturePose,T:numbe
   const [ex,ey,rx,ry]=p.eye;g.fillStyle=p.palette.eye;g.beginPath();g.ellipse(ex,ey,rx+.4,ry+.4,0,0,TAU);g.fill();g.save();g.translate(ex,ey);g.scale(1,a.blink);g.translate(-ex,-ey);parts.filter(v=>v.kind==='eye').forEach(v=>paint(g,v));g.restore();if(a.blink<.8){g.beginPath();g.moveTo(ex-rx*.93,ey);g.quadraticCurveTo(ex,ey+ry*.24,ex+rx*.93,ey);g.strokeStyle=p.palette.dark;g.lineWidth=1.1;g.stroke();}g.restore();
   if(p.legs.pedal&&a.drive.mode==='pedal')bearing(g,p.legs.pedal.center,6,p,a.crank);parts.filter(v=>v.kind==='chassisFront').forEach(v=>paint(g,v));
   drawDrive(g,p,a.drive,a.wingPoint(p.wing.wrist),a.legs,hero.wheels,1);
-  g.save();g.beginPath();g.rect(0,a.legs[1].hip[1]+8,1000,760-a.legs[1].hip[1]);g.clip();drawLeg(g,a.legs[1],p,true,a.drive.mode==='pedal');g.restore();
+  g.save();g.beginPath();g.rect(0,a.legs[1].hip[1]+8,1000,760-a.legs[1].hip[1]);g.clip();drawLeg(g,a.legs[1],p,true,a.drive.mode==='pedal');if(ornate)webbing(g,p,a.legs[1],true,a.drive.mode);g.restore();
  }
  g.restore();
 }

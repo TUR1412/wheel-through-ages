@@ -65,7 +65,8 @@ function path(g:any,fn:()=>void,fill?:any,stroke?:any,width=1){g.beginPath();fn(
 function line(g:any,a:Pt,b:Pt,color:string,width=1){path(g,()=>{g.moveTo(...a);g.lineTo(...b)},null,color,width);}
 function ellipse(g:any,x:number,y:number,rx:number,ry:number,fill?:any,stroke?:any,width=1){if(rx<=0||ry<=0)return;path(g,()=>g.ellipse(x,y,rx,ry,0,0,TAU),fill,stroke,width);}
 function glow(g:any,x:number,y:number,r:number,color:string,alpha:number){g.save();g.globalAlpha*=alpha;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,color);gr.addColorStop(1,color+'00');ellipse(g,x,y,r,r,gr);g.restore();}
-function image(g:any,a:Actor){if(!a.image)return;const b=a.meta.crop;if(b&&a.image.width!==1920)g.drawImage(a.image,b[0],b[1],b[2],b[3]);else g.drawImage(a.image,0,0,1920,1080);}
+function rgbaForTrain(on:number,k:number){return 'rgba(255,213,143,'+on*(k%3?.91:.55)+')';}
+function image(g:any,a:Actor){if(!a.image)return;const b=a.meta.crop;if(b&&(a.meta.surfaceEdition===7||a.image.width!==1920))g.drawImage(a.image,b[0],b[1],b[2],b[3]);else g.drawImage(a.image,0,0,1920,1080);}
 function piece(g:any,a:Actor,b:number[],fn?:()=>void){if(b[2]<=0||b[3]<=0)return;g.save();try{if(fn)fn();g.beginPath();g.rect(b[0],b[1],b[2],b[3]);g.clip();image(g,a);}finally{g.restore();}}
 function about(g:any,x:number,y:number,a:number,sx=1,sy=1){g.translate(x,y);g.rotate(a);g.scale(sx,sy);g.translate(-x,-y);}
 function actorTransform(g:any,a:Actor,s:ActorState){g.translate(s.x-a.anchor[0],s.y-a.anchor[1]);const pivot=s.extra?.pivot||a.anchor;about(g,pivot[0],pivot[1],s.angle,s.sx,s.sy);g.globalAlpha*=s.alpha;}
@@ -96,7 +97,7 @@ function drawCycle(g:any,a:Actor,s:ActorState,A:number){const [x,y]=a.anchor,k=a
  // Pedal glint is attached to the source crank, not a duplicate cyclist.
  const ph=s.extra?.pedal||0;line(g,[x+5*k,y-3*k],[x+(5+6*Math.cos(ph))*k,y+(-3+6*Math.sin(ph))*k],'#dbd2af',1.1*k);
 }
-function drawRain(g:any,a:Actor,A:number){const grouped=!!a.meta.zone,count=grouped?115:1,seed=a.meta.index||7;g.save();g.globalAlpha*=.34;for(let i=0;i<count;i++){const z=i+seed*7,x0=hash(z+1)*1960,y0=hash(z+9)*1000,fall=fract((A*.72+y0/1000));const x=x0-fall*75,y=280+fall*800,alpha=Math.sin(fall*Math.PI);g.globalAlpha=.24*alpha;line(g,[x,y],[x-5,y+20+hash(z+2)*13],'#c5d9c8',.8);}g.restore();}
+function drawRain(g:any,a:Actor,A:number){const grouped=!!a.meta.zone,count=grouped?115:1,seed=a.meta.index||7;g.save();const opacity=g.globalAlpha;for(let i=0;i<count;i++){const z=i+seed*7,x0=hash(z+1)*1960,y0=hash(z+9)*1000,fall=fract((A*.72+y0/1000));const x=x0-fall*75,y=280+fall*800,alpha=Math.sin(fall*Math.PI);g.globalAlpha=opacity*.24*alpha;line(g,[x,y],[x-5,y+20+hash(z+2)*13],'#c5d9c8',.8);}g.restore();}
 function drawActor(g:any,a:Actor,s:ActorState,id:string,A:number,p:Pose){
  g.save();try{
   if(a.kind==='petal'){drawPetal(g,a,s);return;}
@@ -109,8 +110,8 @@ function drawActor(g:any,a:Actor,s:ActorState,id:string,A:number,p:Pose){
   else if(a.kind==='cloud')deform(g,a,A,'cloud',s);
   else if(a.kind==='grass')deform(g,a,A,'grass',s);
   else{
-   const morph=s.extra?.morph||0;g.globalAlpha*=1-morph;image(g,a);
-   if(a.kind==='lantern'){g.globalAlpha=s.alpha;glow(g,a.anchor[0],a.anchor[1],(a.meta.size||1)*34,'#f5cc87',s.light*.2*(1-morph));if(morph>0){g.globalAlpha*=morph;ellipse(g,a.anchor[0],a.anchor[1],4.6,4.6,'#fff0ca');line(g,[a.anchor[0]-11,a.anchor[1]],[a.anchor[0]+11,a.anchor[1]],'#eed9ab',1);}}
+   const morph=s.extra?.morph||0,actorAlpha=g.globalAlpha;g.globalAlpha*=1-morph;image(g,a);
+   if(a.kind==='lantern'){g.globalAlpha=actorAlpha;glow(g,a.anchor[0],a.anchor[1],(a.meta.size||1)*34,'#f5cc87',s.light*.2*(1-morph));if(morph>0){g.globalAlpha*=morph;ellipse(g,a.anchor[0],a.anchor[1],4.6,4.6,'#fff0ca');line(g,[a.anchor[0]-11,a.anchor[1]],[a.anchor[0]+11,a.anchor[1]],'#eed9ab',1);}}
    if(a.kind==='bell'){const m=a.meta,yy=m.baseY-10;line(g,[a.anchor[0],a.anchor[1]+m.height*.45],[a.anchor[0]+Math.sin(s.extra?.clapper||0)*m.height*.25,yy],'#d6bd81',1.4);}
   }
  }finally{g.restore();}
@@ -156,16 +157,47 @@ export function sampleLivingScene(id:string,A:number,assets:LivingAssets={}){con
 /** Screen context; explicitly balances every save/restore on both passes. */
 export function drawLivingScene(g:any,cam:Pick<Camera,'x'|'y'|'S'|'tilt'>,A:number,assets:LivingAssets={},stage:LivingStage=0){
  if(!Number.isFinite(A)||!cam||!(cam.S>0)||(stage!==0&&stage!==1))return;
- const p=actualPose(A,assets),half=1250/cam.S;
+ const p=(cam as any).filmPose||actualPose(A,assets),half=1250/cam.S;
  g.save();try{g.translate(960,540);g.rotate(cam.tilt);g.scale(cam.S,cam.S);g.translate(-cam.x,-cam.y);g.lineCap='round';g.lineJoin='round';g.globalCompositeOperation='source-over';
-  for(const c of SCENES){if(c.right<cam.x-half||c.x>cam.x+half)continue;const scene=assets.scenes?.[c.id];if(!scene)continue;const actors:Actor[]=scene.actors||[],states=actors.map(a=>actorState(a,c.id,A,p,assets));
-   g.save();try{g.translate(c.artX,0);g.beginPath();g.rect(c.x-c.artX,0,c.W,1080);g.clip();
-    if(stage===0){waterLife(g,c.id,A,p);if(p.surface==='bridge')wheelTrace(g,c.id,A,p,assets);if(c.id==='bronze')bellRings(g,actors,states,A);}
+  const weights=(cam as any).filmWeights;
+  for(const c of SCENES){
+   const opacity=weights?weights[c.id]||0:1;
+   if(opacity<.001||(!weights&&(c.right<cam.x-half||c.x>cam.x+half)))continue;
+   const scene=assets.scenes?.[c.id];if(!scene)continue;
+   const actors:Actor[]=scene.actors||[],states=actors.map(a=>actorState(a,c.id,A,p,assets));
+   g.save();try{g.translate(c.artX,0);g.globalAlpha*=opacity;
+    if(!weights){g.beginPath();g.rect(c.x-c.artX,0,c.W,1080);g.clip();}
+    if(stage===0){g.save();if(weights)g.translate(0,c.artY||0);waterLife(g,c.id,A,p);g.restore();if(p.surface==='bridge')wheelTrace(g,c.id,A,p,assets);if(c.id==='bronze')bellRings(g,actors,states,A);}
     // Boat body precedes sails; all other ordering preserves source extraction order.
     const order=actors.map((a,i)=>i).sort((i,j)=>+(actors[j].kind==='boat')-+(actors[i].kind==='boat'));
-    for(const i of order){if(states[i].stage!==stage)continue;g.save();if(actors[i].meta.sourceLayer!=='far')g.translate(0,c.artY||0);drawActor(g,actors[i],states[i],c.id,A,p);g.restore();}
+    for(const i of order){
+     const actor=actors[i],s0=states[i];
+     // Released flowers are in the market lane. Rooted blossoms retain the
+     // near planting. Each piece is drawn exactly once, including on seeks.
+     if(weights&&actor.kind==='petal'&&actor.meta.outer){
+      s0.stage=0;
+      if(s0.phase==='falling'){
+       const f=Math.sin(s0.progress*Math.PI),index=actor.meta.index||0;
+       s0.sx*=1-f*(.37+.27*Math.sin(7*s0.progress+index));s0.sy*=1-.4*f;
+       s0.y+=f*(32+18*Math.sin(index*2.1));s0.x+=f*54*Math.sin(index*.94);
+      }
+     }
+     if(s0.stage!==stage)continue;
+     if(weights&&actors[i].kind==='train'){
+      const s=states[i],a=actors[i],dx=-106+235*sm(161.12,168.96,A);
+      s.x=a.anchor[0]+dx;s.y=a.anchor[1]+dx*.061;s.angle=dx*.00035;
+     }
+     g.save();if(actors[i].meta.sourceLayer!=='far')g.translate(0,c.artY||0);drawActor(g,actors[i],states[i],c.id,A,p);
+     if(weights&&actors[i].kind==='train'){
+      actorTransform(g,actors[i],states[i]);const lit=sm(161.5,166.5,A);
+      for(let j=0;j<17;j++){
+       const x=1164+j*27.2,y=647-9.1*Math.sin(Math.min(1,j/10)*Math.PI*.86)+Math.max(0,j-10)*5.2;
+       g.fillStyle=rgbaForTrain(lit,j);g.fillRect(x,y+1,16.7,3.5);
+      }
+      glow(g,1711,698,49,'#ffdc99',lit*.48);ellipse(g,1711,698,4,1.6,'#ffe2b6');
+     }g.restore();}
     if(stage===1){if(p.surface!=='bridge')wheelTrace(g,c.id,A,p,assets);lampTrail(g,actors,states,c.id,A);}
-    if(c.id==='today')starTrack(g,A,sceneById(c.id),p,assets,stage);
+    if(c.id==='today'){g.save();if(weights)g.globalAlpha*=.24;starTrack(g,A,sceneById(c.id),p,assets,stage);g.restore();}
    }finally{g.restore();}
   }
  }finally{g.restore();}

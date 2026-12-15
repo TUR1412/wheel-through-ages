@@ -34,6 +34,8 @@ jobs:
         run: bun run build
       - name: Verify lyrics, timing, camera and scene handoffs
         run: bun run check
+      - name: Verify all R7 source-bound images
+        run: bun run check:r7-assets
       - name: Verify all articulated pelican rigs
         run: bun run check:heroes
       - name: Verify documentation, links and chapter artwork

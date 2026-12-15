@@ -1,7 +1,7 @@
 {
   "name": "wheel-through-ages",
   "version": "1.0.0",
-  "description": "《一轮过千秋》：TUR1412 创作，opus55 与 astra 联合开发的鹈鹕历史音乐动画。",
+  "description": "《一轮过千秋》：作者 TUR1412，opus55 × astra 联合开发的 R7 山河长镜音乐动画。",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -12,6 +12,7 @@
     "check:docs": "bun scripts/check-docs.ts",
     "check:heroes": "bun scripts/check-heroes.ts",
     "check:effects": "bun scripts/check-effects.ts",
+    "check:r7-assets": "bun scripts/check-r7-assets.ts",
     "audit": "bun scripts/cleanup.ts",
     "preview:image": "bun scripts/make-preview.ts",
     "preview:atlas": "bun scripts/make-atlas.ts",
@@ -19,7 +20,7 @@
     "preview:project-atlas": "bun scripts/make-project-atlas.ts",
     "preview:ornaments": "bun scripts/make-doc-ornaments.ts",
     "render": "bun scripts/render.ts",
-    "art:build": "bun scripts/build-art.ts && bun scripts/build-continuations.ts"
+    "art:build": "bun scripts/build-art.ts && bun scripts/build-continuations.ts && bun scripts/build-r7-surfaces.ts && bun scripts/build-r7-scenes.ts"
   },
   "dependencies": {
     "@napi-rs/canvas": "1.2.1"
