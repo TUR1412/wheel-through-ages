@@ -82,4 +82,13 @@ mkdirSync('docs', { recursive: true });
 const bytes = cover.encodeSync('jpeg', 90);
 if (bytes.length > 790_000) throw new Error('README cover exceeds the image size budget.');
 writeFileSync('docs/cover.jpg', bytes);
-console.log({ path: 'docs/cover.jpg', width, height, bytes: bytes.length });
+
+// A single current R7 frame for readers who want to inspect the present-day route.
+await runtime.at(170.5);
+runtime.render(fg, 170.5, runtime.assets);
+const still = createCanvas(1600, 900), sg = still.getContext('2d');
+sg.drawImage(film, 0, 0, 1920, 1080, 0, 0, 1600, 900);
+const stillBytes = still.encodeSync('jpeg', 90);
+if (stillBytes.length > 790_000) throw new Error('README still exceeds the image size budget.');
+writeFileSync('docs/preview.jpg', stillBytes);
+console.log({ path: 'docs/cover.jpg', width, height, bytes: bytes.length, still: { path: 'docs/preview.jpg', width: 1600, height: 900, bytes: stillBytes.length } });

@@ -14,7 +14,7 @@
     "check:effects": "bun scripts/check-effects.ts",
     "check:r7-assets": "bun scripts/check-r7-assets.ts",
     "audit": "bun scripts/cleanup.ts",
-    "preview:image": "bun scripts/make-preview.ts",
+    "preview:image": "bun scripts/make-preview.ts && bun scripts/make-hero-overview.ts",
     "preview:atlas": "bun scripts/make-atlas.ts",
     "preview:four-scenes": "bun scripts/make-four-scenes.ts",
     "preview:project-atlas": "bun scripts/make-project-atlas.ts",

@@ -123,7 +123,7 @@ for (const [, id, seconds] of plates) {
 const attribution=docs['ATTRIBUTION.md'];
 if (!/TUR1412/.test(attribution) || !/opus55/.test(attribution) || !/astra/.test(attribution)) fail.push('author/collaborator attribution incomplete');
 if (/鹈鹕.{0,16}(?:AI\s*助手|AI\s*工具)|使用[「“]鹈鹕[」”].{0,8}(?:助手|工具)/i.test(readme+attribution)) fail.push('outdated pelican-AI attribution remains');
-for (const p of ['LICENSE','assets/fonts/OFL.txt','assets/song.mp3','assets/song.lrc','assets/generated/art.json','assets/generated/continuations.json','docs/cover.jpg','docs/时代图录.jpg','docs/创作脉络.svg']) if(!has(p)) fail.push(`required project/document file missing: ${p}`);
+for (const p of ['LICENSE','assets/fonts/OFL.txt','assets/song.mp3','assets/song.lrc','assets/generated/art.json','assets/generated/continuations.json','docs/cover.jpg','docs/preview.jpg','docs/hero-overview.jpg','docs/时代图录.jpg','docs/四时长卷.jpg','docs/四时长卷-窄屏.jpg','docs/创作脉络.svg']) if(!has(p)) fail.push(`required project/document file missing: ${p}`);
 const ci=read('.github/workflows/ci.yml'); if(!/bun run check:docs/.test(ci)) fail.push('CI does not execute check:docs');
 console.log(JSON.stringify({passed:fail.length===0,markdownFiles:Object.keys(docs).length,chapters:SCENES.length,lyrics:lyrics.length,checkedAnchors,imageReferences,svgFiles:documents.size,vectorReferences,atlasFocusEntries:focus.size,fourScenePlates:plates.length,issues:fail},null,2));
 if(fail.length)process.exitCode=1;

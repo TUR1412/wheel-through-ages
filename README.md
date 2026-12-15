@@ -13,20 +13,28 @@
 [![Project checks](https://github.com/TUR1412/wheel-through-ages/actions/workflows/ci.yml/badge.svg)](https://github.com/TUR1412/wheel-through-ages/actions/workflows/ci.yml)
 [![MIT License](https://img.shields.io/badge/License-MIT-cdbb83?style=flat-square&labelColor=14343c)](LICENSE)
 
-[作品序](#作品序)　·　[四时长卷](#四时长卷)　·　[十六章图录](#十六章图录)　·　[快速开始](#快速开始)　·　[创作脉络](#创作脉络)　·　[署名与许可](#署名与许可)
+[作品序](#一部可以打开的长卷)　·　[四时长卷](#四时长卷-四种观看入口)　·　[十六章图录](#十六章图录-一次看完山河的经纬)　·　[观看与运行](#观看与运行)　·　[创作脉络](#创作脉络-从笔触到逐帧)　·　[署名与许可](#署名与许可)
 
 </div>
 
 <img src="docs/ornaments/divider.svg" alt="" width="100%" />
 
-## 作品序
+<div align="center">
+<img src="docs/cover.jpg" alt="R7 当前发布版的三幕实帧：长安灯市、宋代交灯与当代星河桥面。" width="100%" />
+<br />
+<sub>当前发布版 · main · R7 山河长镜 · 画面由影片实帧生成</sub>
+</div>
+
+## 一部可以打开的长卷
 
 > 泥土留住月光，青铜响过山川。<br />
 > 一只白鸟穿过花与烟雨，骑向仍在展开的明天。
 
-《一轮过千秋》以**鹈鹕骑行**串起十六段历史画卷。从文明初曙到当代，角色的身形、材质与载具依次变化，风景、歌词、音乐与动作沿同一条行旅路线展开。
+《一轮过千秋》不是一张静态海报，而是一部 **TypeScript + Canvas 2D、04:03 的连续电影**：3 秒引卷，240 秒原曲，16 段时代画卷，42 行歌词，镜头沿同一条路从远古走到当代。
 
-全片由 **TypeScript 与 Canvas 2D** 逐帧绘制。R7 对 16 套鹈鹕与载具的活动关节、轮组、场景和活动物件作了高分辨率材质精修，同时保留原有转轴、接地和脚踏关系。车轮顺着桥面起伏；行至宋代，一盏灯从岸边传到它的翼尖；开卷时映在轮盘里的山河，到了尾奏又一幅幅聚拢。
+R7 将 16 套鹈鹕与载具的活动关节、轮组、场景和活动物件全部提升到高分辨率材质层，同时保留原有转轴、接地、脚踏 IK 与载具支撑。车轮顺着桥面起伏；宋代一盏灯从岸边传到翼尖；尾奏的河灯与远岸把一路的时间收束成一枚仍在转动的轮盘。
+
+> **先看作品，再看结构。** 下面的四阕、十六章图录与形制册，都是从当前 R7 影片实帧生成的观看地图。
 
 <div align="center">
 
@@ -36,16 +44,16 @@
 
 </div>
 
-## 四时长卷
+## 四时长卷 · 四种观看入口
 
-从陶土的暖赭到星河的冷蓝，沿着同一只鸟的羽色，可以看见时代变迁。
+从陶土的暖赭到星河的冷蓝，沿着同一只鸟的羽色，可以看见时代变迁。每一格都对应影片中的真实时刻；点开长卷，先把整部作品的色温和节奏看懂。
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/四时长卷-窄屏.jpg" />
   <img src="docs/四时长卷.jpg" alt="山河四阕：陶火初明、长安花开、一城烟雨、星河有约。四幅影片画面配以陶纹、花纹、水纹和晶体纹样。" width="100%" />
 </picture>
 
-<div align="center"><sub>影片原帧 · A 为歌曲时间，播放器时间比它多 3 秒</sub></div>
+<div align="center"><sub>影片原帧 · A 为歌曲时间，播放器时间为 T = A + 3 · 16:9 原比例保留</sub></div>
 
 ### 形随时代，动有来处
 
@@ -55,9 +63,9 @@
 
 **灯与星。** 近现代的机械线条连接当代晶体轨道。尾奏继续沿河展开，时代画幅随音乐汇来，最终聚成轮盘与题名。
 
-## 十六章图录
+## 十六章图录 · 一次看完山河的经纬
 
-全片由序章至尾声按时间推进。图录给出每一章的画幅、题签与取帧时刻；角色册单独展示身形和载具。
+全片由序章至尾声按时间推进。图录把每一章放回它的歌曲时间 A，题签、色彩和取帧都来自当前 R7 版本；角色册单独展示十六套身形与载具。
 
 <details>
 <summary><b>展开 · 十六章山河画幅</b></summary>
@@ -66,7 +74,7 @@
 
 <a href="docs/时代图录.jpg"><img src="docs/时代图录.jpg" alt="十六章图录：序、文明初曙、钟鼎之声、百家行旅、山河一统、丝路长风、云水之间、长安花开、一城烟雨、驿路天涯、青花远航、月照人间、风雨新章、万家灯火、星河有约与灯火相传。" width="100%" /></a>
 
-[十六章原图](docs/时代图录.jpg)　·　[唐、宋与当代三幕剧照](docs/cover.jpg)　·　[星河有约单帧](docs/preview.jpg)
+[打开十六章图录](docs/时代图录.jpg)　·　[观看三幕副歌](docs/cover.jpg)　·　[查看当代桥面实帧](docs/preview.jpg)
 
 </details>
 
@@ -83,9 +91,18 @@
 
 <img src="docs/ornaments/divider.svg" alt="" width="100%" />
 
-## 快速开始
+## 观看与运行
 
-[**在线观赏完整作品 →**](https://tur1412.github.io/wheel-through-ages/)
+[**在线观赏完整 R7 作品 →**](https://tur1412.github.io/wheel-through-ages/)
+
+### 观众入口
+
+- 点击 **「开卷 · 聆听」**，从片头开始观看；播放器总长 04:03，歌曲从第 3 秒进入。
+- `←` / `→` 前后跳 5 秒；拖动进度条可直接进入任一时代；`M` 静音，`F` 全屏。
+- 想看结构时，可打开 [十六章图录](docs/时代图录.jpg)、[四阕长卷](docs/四时长卷.jpg) 或 [角色形制册](docs/hero-overview.jpg)。
+- 线上无参数地址就是完整观众入口；开发者检查参数不属于主观影流程。
+
+### 本地运行
 
 本地运行需要 [Bun 1.3+](https://bun.sh/)：
 
@@ -96,7 +113,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-打开 `http://127.0.0.1:4173/`，点击 **「开卷 · 聆听」**。歌曲、字体与预生成绘画均已包含，运行无需 API Key。通过 HTTP 服务打开页面；直接双击 HTML 无法完成资源请求。
+打开 `http://127.0.0.1:4173/`，点击 **「开卷 · 聆听」**。歌曲、字体、预生成绘画与 R7 关节资源均已包含，运行无需 API Key。必须通过 HTTP 服务打开页面；直接双击 HTML 无法完成相对资源请求。
 
 <details>
 <summary><b>播放器操作</b></summary>
@@ -108,11 +125,11 @@ bun run dev
 | `F` / `M` | 全屏／静音 |
 | 拖动进度条 | 跳转时间 |
 
-[驾驶观察页](https://tur1412.github.io/wheel-through-ages/?inspect=drive&hero=dawn)可切换角色、暂停和拖动动作时间。推荐使用支持 Canvas 2D、WebP 与 Web Audio 的现代浏览器。
+推荐使用支持 Canvas 2D、WebP 与 Web Audio 的现代浏览器。技术检查入口和构建命令见[架构图卷](docs/ARCHITECTURE.md)。
 
 </details>
 
-## 创作脉络
+## 创作脉络 · 从笔触到逐帧
 
 <picture>
   <source media="(max-width: 720px)" srcset="docs/创作脉络-窄屏.svg" />
@@ -121,13 +138,28 @@ bun run dev
 
 <div align="center"><sub>手卷绘景　·　陶轮成形　·　钤印成册　·　花轮启程</sub></div>
 
-同一只鹈鹕在卷首骑着黄铜自行车，在这里换上了唐代的花轮车。两幅插图都取用了影片的[角色绘画源码](src/heroes-early.ts)。播放时，车轮、脚踏和羽翼各自运动，镜头沿着道路跟随。
+同一只鹈鹕在卷首骑着黄铜自行车，在影片中换上唐代花轮车，再沿宋代水路、近代车站和当代桥面继续前行。文档插画与影片均取自可重建的角色/场景源码；播放时，车轮、脚踏、羽翼、灯火和近景遮挡各自按绝对时间运动，镜头沿道路跟随。
 
 ### 文档索引
 
-- [**架构图卷**](docs/ARCHITECTURE.md) — 双时钟、世界坐标、骨架机构与浏览器播放。
-- [**版本整理札记**](docs/CLEANUP.md) — 源文件收录范围、素材去重与可复现构建。
+- [**架构图卷**](docs/ARCHITECTURE.md) — 双时钟、世界坐标、骨架机构、R7 分层与浏览器播放。
+- [**版本整理札记**](docs/CLEANUP.md) — 745 张 R7 资源、去重、构建与质量门。
 - [**署名与素材契约**](ATTRIBUTION.md) — 作者、联合开发与各类素材许可。
+
+### 工作者入口
+
+```bash
+bun install --frozen-lockfile
+bun run build             # 生成 dist/，验证完整发布入口
+bun run check             # 时间轴、章节、镜头、交灯、确定性
+bun run check:r7-assets   # 745 张 R7 WebP 的引用和签名
+bun run check:heroes      # 16 套骨架与接触
+bun run check:effects     # 特效状态与倒序像素
+bun run check:docs        # 文档、图录与 SVG 引用
+bun run audit             # 敏感模式与仓库清单
+```
+
+`dist/` 与 `reports/` 是构建/检查输出，不进入 Git；公开站点由 GitHub Actions 从 `main` 重建。
 
 <details>
 <summary><b>开发命令与目录</b></summary>
@@ -155,7 +187,7 @@ LICENSE        原创代码与程序化美术的 MIT 许可
 
 修改逻辑后执行 `bun run build`；修改角色或场景绘画后先执行 `bun run art:build`。指定时间的静帧可用 `bun run render --times=8,86.6,159.5,233` 生成。
 
-GitHub Actions 运行检查并发布静态站点。浏览器按需取得分章 JSON；`dist/`、依赖和本地报告不纳入源文件版本控制。
+GitHub Actions 在 `main` 上运行完整检查并发布静态站点。浏览器按需取得 16 章 JSON 与 R7 资源；`dist/`、依赖和本地报告不纳入源文件版本控制。
 
 </details>
 
