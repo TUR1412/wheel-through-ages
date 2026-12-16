@@ -42,7 +42,7 @@
 
 ## 图录插画
 
-[月下骑行](docs/ornaments/frontispiece.svg)中的白羽鹈鹕与[创作脉络](docs/创作脉络.svg)中的唐代花轮车取自影片的角色原画。手卷、楼阁、轮盘与印石采用独立的 SVG 图层绘制。插画生成脚本见[架构图卷](docs/ARCHITECTURE.md#07-给贡献者的构建地图)。
+[月下骑行](docs/ornaments/frontispiece.svg)中的白羽鹈鹕与[创作脉络](docs/创作脉络.svg)中的唐代花轮车取自影片的角色原画。手卷、楼阁、轮盘与印石采用独立的 SVG 图层绘制。插画生成脚本见[架构图卷](docs/ARCHITECTURE.md#07--给贡献者的构建地图)。
 
 ## 参考
 

@@ -55,7 +55,9 @@ for (const [file, body] of Object.entries(docs)) {
 }
 // Check every Markdown document, not only the README. Resolve relative paths from
 // the containing file and verify local fragment links against that target's headings.
-const slug=(s:string)=>s.toLowerCase().replace(/<[^>]*>/g,'').replace(/[`*_~]/g,'').replace(/[^\p{L}\p{N}\s-]/gu,'').trim().replace(/\s+/g,'-');
+// GitHub turns the CJK middle dot into a hyphen (in addition to spacing).
+// Preserve that slug shape so the checker matches the rendered Pages links.
+const slug=(s:string)=>s.toLowerCase().replace(/<[^>]*>/g,'').replace(/[`*_~]/g,'').replace(/\s*[·•]\s*/g,'--').replace(/[^\p{L}\p{N}\s-]/gu,'').trim().replace(/\s+/g,'-');
 const markdownFiles=Object.keys(docs); let checkedAnchors=0;
 for (const file of markdownFiles) {
   const body=docs[file];

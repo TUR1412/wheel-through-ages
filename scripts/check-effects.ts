@@ -1,10 +1,33 @@
-import {createCanvas,GlobalFonts} from '@napi-rs/canvas';import {harness,save} from './render';import {camera} from '../src/world';import {drawCinematicFX} from '../src/cinematic-fx';import {drawBookendCinema,BOOKEND_BEATS} from '../src/bookend-cinema';import {writeFileSync,mkdirSync} from 'node:fs';import {createHash} from 'node:crypto';
+import {createCanvas,GlobalFonts} from '@napi-rs/canvas';import {harness,save} from './render';import {DURATION} from '../src/world';import {BOOKEND_BEATS} from '../src/bookend-cinema';import {writeFileSync,mkdirSync} from 'node:fs';import {createHash} from 'node:crypto';
 GlobalFonts.registerFromPath('assets/fonts/film-serif.woff2','FilmSerif');const saveVisuals=process.argv.includes('--visual');if(saveVisuals)mkdirSync('reports/effects',{recursive:true});const a=await harness(),cv=createCanvas(1920,1080),g=cv.getContext('2d'),result:any={beats:BOOKEND_BEATS,stateErrors:[],seek:[],sheets:[]};
-const state=()=>{const m=g.getTransform();return JSON.stringify([m.a,m.b,m.c,m.d,m.e,m.f,g.globalAlpha,g.globalCompositeOperation,g.shadowBlur,g.lineWidth]);};const hash=(b:any)=>createHash('sha256').update(b).digest('hex');
-for(const T of [1.5,5,9,12.5,15.5,29,39,47,55.5,60,67,75,86.6,90,97.2,100.8,112,118,122,126,132,143,159.5,170,175,186,196,207,214,221,228,235,242]){await a.at(T);const cam=camera(T);for(const stage of [0,1] as const){g.save();g.translate(13,22);g.rotate(.1);g.globalAlpha=.71;g.globalCompositeOperation='screen';g.lineWidth=2.4;const before=state();drawCinematicFX(g,T-3,cam,a.assets,stage);if(state()!==before)result.stateErrors.push({T,stage,layer:'filmFX'});g.restore();}g.save();g.translate(5,9);g.globalAlpha=.62;g.lineWidth=3.6;const before=state();drawBookendCinema(g,T,cam,a.assets);if(state()!==before)result.stateErrors.push({T,layer:'bookend'});g.restore();}
-async function sheet(name:string,times:number[],cols:number){const cw=480,ch=304,can=createCanvas(cw*cols,Math.ceil(times.length/cols)*ch+80),cg=can.getContext('2d');cg.fillStyle='#102c37';cg.fillRect(0,0,can.width,can.height);cg.fillStyle='#e9d9b3';cg.font='500 28px FilmSerif';cg.fillText(name,22,44);for(let i=0;i<times.length;i++){const T=times[i];await a.at(T);a.render(g,T,a.assets);const x=i%cols*cw,y=80+Math.floor(i/cols)*ch;cg.drawImage(cv,x+4,y,cw-8,266);cg.font='400 16px FilmSerif';cg.fillText(T.toFixed(2)+'s',x+12,y+289);}const path='reports/effects/'+name+'.jpg';const bytes=saveVisuals?save(can,path,Math.min(can.width,1920),86):null;result.sheets.push({name,...(saveVisuals?{path,bytes}:{saved:false}),frames:times.length});}
-await sheet('开场连续展开',[.8,2,3.5,5,6.5,8,9.5,11,12.5,14,15.5,17],4);
-await sheet('尾奏连续收束',[194.5,197,200,203,206,209,212,215,218,221,224,227,230,233,237,241.5],4);
-await sheet('两段高潮复杂特效',[85.8,86.6,87.8,89.5,96.4,97.2,98.6,100.5,158.7,159.5,160.7,162.5,169.4,170.2,171.5,174],4);
-await sheet('普通章节材质特效',[29.2,39,47,55.5,60,67,75,112,118,122,132,143],4);
-const times=[8,13,29,39,86.6,97.2,159.5,170,207,221,235];const ref=new Map();for(const T of times){await a.at(T);a.render(g,T,a.assets);ref.set(T,hash(g.getImageData(0,0,1920,1080).data));}for(const T of times.reverse()){await a.at(T);a.render(g,T,a.assets);result.seek.push({T,same:ref.get(T)===hash(g.getImageData(0,0,1920,1080).data)});}result.passed=!result.stateErrors.length&&result.seek.every((s:any)=>s.same);writeFileSync('reports/effects/checks.json',JSON.stringify(result,null,2));console.log({passed:result.passed,errors:result.stateErrors,sheets:result.sheets,seek:result.seek.length});if(!result.passed)process.exitCode=1;
+mkdirSync('reports/effects',{recursive:true});
+const state=()=>{const m=g.getTransform();return JSON.stringify([m.a,m.b,m.c,m.d,m.e,m.f,g.globalAlpha,g.globalCompositeOperation,g.shadowBlur,g.lineWidth]);};
+const hash=(bytes:any)=>createHash('sha256').update(bytes).digest('hex');
+const times=[.8,5,9,13.8,23.9,29.2,36.2,47,55.5,60,68,74.8,78,82.66,87.06,91,93.16,96.46,98.1,101,108.94,112.65,115.3,119.3,122.5,123.1,127.4,139.1,145.34,155.48,160.5,166.22,170.5,177.4,187,203.1,217,239,DURATION];
+const hashes=new Map<number,string>();
+for(const T of times){
+ await a.at(T);
+ g.save();g.translate(13,22);g.rotate(.1);g.globalAlpha=.71;g.globalCompositeOperation='screen';g.lineWidth=2.4;
+ const before=state(),frame=a.render(g,T,a.assets),after=state();
+ if(frame.mode!=='continuous-film')result.stateErrors.push({T,issue:'R7 film renderer not active',mode:frame.mode});
+ if(after!==before)result.stateErrors.push({T,issue:'Canvas state not restored'});
+ g.restore();
+ a.render(g,T,a.assets);hashes.set(T,hash(g.getImageData(0,0,1920,1080).data));
+}
+for(const T of [...times].reverse()){
+ await a.at(T);a.render(g,T,a.assets);
+ const same=hashes.get(T)===hash(g.getImageData(0,0,1920,1080).data);result.seek.push({T,same});
+ if(!same)result.stateErrors.push({T,issue:'R7 film frame changed on reverse seek'});
+}
+if(saveVisuals){
+ const groups=[
+  ['片头与转章',[.8,5,9,13.8,23.9,29.2,36.2,47,55.5,60,68,74.8]],
+  ['唐宋交灯',[78,82.66,87.06,91,93.16,96.46,98.1,101,108.94,112.65,115.3,119.3]],
+  ['灯火星河与尾奏',[122.5,127.4,139.1,145.34,155.48,160.5,166.22,170.5,177.4,187,203.1,239]],
+ ];
+ for(const[name,frames]of groups){const cols=3,cw=640,ch=390,can=createCanvas(cols*cw,Math.ceil(frames.length/cols)*ch+70),cg=can.getContext('2d');cg.fillStyle='#102c37';cg.fillRect(0,0,can.width,can.height);cg.fillStyle='#e9d9b3';cg.font='500 30px FilmSerif';cg.fillText(name,24,46);for(const[i,T]of frames.entries()){await a.at(T);a.render(g,T,a.assets);const x=i%cols*cw,y=70+Math.floor(i/cols)*ch;cg.drawImage(cv,x+4,y,cw-8,338);cg.font='400 17px FilmSerif';cg.fillText('影片 T '+T.toFixed(2)+'s',x+16,y+366);}const path='reports/effects/'+name+'.jpg',bytes=save(can,path,Math.min(can.width,1920),86);result.sheets.push({name,path,bytes,frames:frames.length});}
+}
+result.passed=result.stateErrors.length===0&&result.seek.every((s:any)=>s.same);
+writeFileSync('reports/effects/checks.json',JSON.stringify(result,null,2));
+console.log({passed:result.passed,checked:'active R7 continuous-film renderer',frames:times.length,errors:result.stateErrors,sheets:result.sheets,reverseChecks:result.seek.length});
+if(!result.passed)process.exitCode=1;

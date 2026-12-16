@@ -36,6 +36,8 @@ jobs:
         run: bun run check
       - name: Verify all R7 source-bound images
         run: bun run check:r7-assets
+      - name: Verify R7 film visual effects and reverse-seek determinism
+        run: bun run check:effects
       - name: Verify all articulated pelican rigs
         run: bun run check:heroes
       - name: Verify documentation, links and chapter artwork
