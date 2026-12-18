@@ -1,0 +1,114 @@
+name: Publish versioned film release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v1.0.0']
+    # Rehearse the packaging changes on main. Tag pushes ignore path filters.
+    paths:
+      - '.github/workflows/release.yml'
+      - '.github/scripts/publish-release.cjs'
+      - 'scripts/*release*.ts'
+      - 'scripts/build-offline.ts'
+      - 'docs/first-edition.jpg'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: film-edition-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultObjectFormat
+  GIT_CONFIG_VALUE_0: sha256
+
+jobs:
+  verify:
+    name: Build and verify the offline edition
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Confirm source revision and version
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse --show-object-format=storage)" = sha256
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+          test "v$(jq -r .version package.json)" = v1.0.0
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = v1.0.0
+            test "$(git rev-parse 'refs/tags/v1.0.0^{commit}')" = "$GITHUB_SHA"
+          fi
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.2'
+      - name: Build and test the tagged film
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun install --frozen-lockfile
+          bun run build
+          bun run check
+          bun run check:r7-assets
+          bun run check:effects
+          bun run check:heroes
+          bun run check:docs
+          bun run audit
+      - name: Verify the reviewed edition and all attachment checksums
+        id: checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun run release:prepare
+          git diff --exit-code
+          cd reports/release/v1.0.0
+          sha256sum -c SHA256SUMS.txt
+          export LC_ALL=C
+          sha256sum * | tee "$RUNNER_TEMP/edition-hashes"
+          echo "digest=$(sha256sum "$RUNNER_TEMP/edition-hashes" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Transfer the verified files to the publishing job
+        if: github.ref == 'refs/tags/v1.0.0'
+        id: bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: film-${{ github.sha }}-${{ github.run_attempt }}
+          path: reports/release/v1.0.0/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+    outputs:
+      artifact-id: ${{ steps.bundle.outputs.artifact-id }}
+      digest: ${{ steps.checks.outputs.digest }}
+
+  publish:
+    if: github.ref == 'refs/tags/v1.0.0' && github.event.created && !github.event.deleted && !github.event.forced
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.verify.outputs.artifact-id }}
+          merge-multiple: true
+          path: reports/release/v1.0.0/
+      - name: Check the tag, stage attachments, verify digests and publish Latest
+        uses: actions/github-script@v8
+        env:
+          EDITION_DIGEST: ${{ needs.verify.outputs.digest }}
+        with:
+          script: |
+            const publish = require('./.github/scripts/publish-release.cjs');
+            await publish({ github, context, core });

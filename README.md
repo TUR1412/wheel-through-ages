@@ -93,7 +93,11 @@ R7 将 16 套鹈鹕与载具的活动关节、轮组、场景和活动物件全�
 
 ## 观看与运行
 
-[**在线观赏完整 R7 作品 →**](https://tur1412.github.io/wheel-through-ages/)
+[**在线观赏完整 R7 作品 →**](https://tur1412.github.io/wheel-through-ages/)　·　[**下载最新离线版与图录 →**](https://github.com/TUR1412/wheel-through-ages/releases/latest)
+
+### 离线观看
+
+下载 [v1.0.0 单文件电影](https://github.com/TUR1412/wheel-through-ages/releases/download/v1.0.0/Wheel-Through-Ages-v1.0.0-offline.html)（30.0 MiB），保存到本地后双击 HTML，在浏览器里点击「开卷 · 聆听」。画面、原曲、歌词和字体都在这一个文件里，断网也能播放。[首发海报 · 月下骑行](docs/first-edition.jpg) 可单独收藏。
 
 ### 观众入口
 
@@ -102,9 +106,9 @@ R7 将 16 套鹈鹕与载具的活动关节、轮组、场景和活动物件全�
 - 想看结构时，可打开 [十六章图录](docs/时代图录.jpg)、[四阕长卷](docs/四时长卷.jpg) 或 [角色形制册](docs/hero-overview.jpg)。
 - 线上无参数地址就是完整观众入口；开发者检查参数不属于主观影流程。
 
-### 本地运行
+### 从源码运行网站
 
-本地运行需要 [Bun 1.3+](https://bun.sh/)：
+开发网站需要 [Bun 1.3+](https://bun.sh/)：
 
 ```bash
 git clone https://github.com/TUR1412/wheel-through-ages.git
@@ -113,7 +117,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-打开 `http://127.0.0.1:4173/`，点击 **「开卷 · 聆听」**。歌曲、字体、预生成绘画与 R7 关节资源均已包含，运行无需 API Key。必须通过 HTTP 服务打开页面；直接双击 HTML 无法完成相对资源请求。
+打开 `http://127.0.0.1:4173/`，点击 **「开卷 · 聆听」**。歌曲、字体、预生成绘画与 R7 关节资源均已包含，运行无需 API Key。网站构建产物通过 HTTP 加载各章资源。若要自行生成可以双击的单文件版，执行 `bun run build:offline`。使用 Bun 1.4.2 执行 `bun run release:prepare` 可在 `reports/release/v1.0.0/` 生成首发附件并核对实播版哈希。
 
 <details>
 <summary><b>播放器操作</b></summary>

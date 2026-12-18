@@ -7,6 +7,9 @@
   "scripts": {
     "dev": "bun scripts/build.ts && bun scripts/serve.ts",
     "build": "bun scripts/build.ts",
+    "build:offline": "bun scripts/build-offline.ts",
+    "release:prepare": "bun run build:offline && bun scripts/prepare-release.ts && bun scripts/verify-release.ts",
+    "preview:poster": "bun scripts/make-release-poster.ts",
     "preview": "bun scripts/serve.ts",
     "check": "bun scripts/check.ts",
     "check:docs": "bun scripts/check-docs.ts",

@@ -41,5 +41,6 @@ for(const [i,c] of chapters.entries()){
 const fy=height-30;g.strokeStyle='#cbbb8b4a';g.lineWidth=1;g.beginPath();g.moveTo(85,fy-18);g.lineTo(340,fy-18);g.moveTo(width-340,fy-18);g.lineTo(width-85,fy-18);g.stroke();
 g.textAlign='center';g.fillStyle='#c4c3a8';g.font='400 14px sans-serif';g.fillText('TUR1412   ·   opus55 × astra   ·   WHEEL THROUGH AGES',width/2,fy-13);
 mkdirSync('docs',{recursive:true});
-const outPath='docs/时代图录.jpg';const bytes=save(canvas,outPath,Math.min(width,1600),88);
-console.log({path:outPath,width,height,bytes,chapters:chapters.length});
+const outPath='docs/时代图录.jpg', outputWidth=Math.min(width,1600);
+const bytes=save(canvas,outPath,outputWidth,88);
+console.log({path:outPath,width:outputWidth,height:Math.round(height*outputWidth/width),bytes,chapters:chapters.length});
